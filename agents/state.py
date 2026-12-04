@@ -17,6 +17,8 @@ from sqlalchemy import (
 )
 from sqlalchemy import event
 
+from agents.runtime.evidence import GENESIS, ChainRecord, check_chain
+
 METADATA = MetaData()
 JOBS = Table(
     "jobs", METADATA,
@@ -59,6 +61,8 @@ RUNS = Table(
     Column("reserved", Float),
     Column("resumed", Integer),
     Column("durable", Boolean),
+    Column("record_hash", String(64)),
+    Column("record_previous", String(64)),
 )
 TOKENS = Table(
     "tokens", METADATA,
@@ -149,6 +153,8 @@ ACTIONS = Table(
     Column("target", String(200), index=True),
     Column("detail", JSON),
     Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+    Column("record_hash", String(64)),
+    Column("record_previous", String(64)),
 )
 DECISIONS = Table(
     "decisions", METADATA,
@@ -184,6 +190,16 @@ SCHEDULES = Table(
     Column("created_by", String(200), nullable=False),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
+)
+EVIDENCE = Table(
+    "evidence", METADATA,
+    Column("seq", Integer, primary_key=True, autoincrement=True),
+    Column("kind", String(20), nullable=False, index=True),
+    Column("ref", String(280), nullable=False, index=True),
+    Column("previous", String(64)),
+    Column("payload", JSON, nullable=False),
+    Column("hash", String(64), nullable=False, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False, index=True),
 )
 FINISHED = ("ok", "partial", "declined", "failed", "interrupted")
 
@@ -298,9 +314,16 @@ class Store:
                 request: str | None = None, input: Any = None, uploads: list[str] | None = None, status: str = "queued",
                 by: str | None = None) -> None:
         with self._begin() as c:
+            previous = c.execute(select(EVIDENCE.c.hash).order_by(EVIDENCE.c.seq.desc()).limit(1)).scalar()
+            record = ChainRecord(seq=0, previous=previous or GENESIS, payload={"kind": "run", "run": run_id, "agent": agent,
+                                                                               "model": model, "job": job_id, "parent": parent_id,
+                                                                               "status": status})
+            c.execute(EVIDENCE.insert().values(kind="run", ref=run_id, previous=record.previous, payload=record.payload,
+                                               hash=record.hash, created_at=_now()))
             c.execute(RUNS.insert().values(id=run_id, job_id=job_id, parent_id=parent_id, agent=agent, model=model, status=status,
                                            request=request, input=input, uploads=uploads or [], cost_estimated=False,
-                                           accepted=False, created_at=_now(), started_by=by))
+                                           accepted=False, created_at=_now(), started_by=by,
+                                           record_hash=record.hash, record_previous=record.previous))
             self._touch(c, job_id)
 
     def update_run(self, run_id: str, **fields: Any) -> None:
@@ -313,7 +336,11 @@ class Store:
     def run(self, run_id: str) -> dict[str, Any] | None:
         with self.engine.connect() as c:
             row = c.execute(select(RUNS).where(RUNS.c.id == run_id)).first()
-        return _row(row) if row else None
+        if row is None:
+            return None
+        r = _row(row)
+        return {"hash": r["record_hash"], "previous": r["record_previous"] or GENESIS,
+                **{k: v for k, v in r.items() if k not in ("record_hash", "record_previous")}}
 
     def runs(self, limit: int = 50, by: str | None = None) -> list[dict[str, Any]]:
         """The latest runs; ``by``: only those that person started."""
@@ -559,8 +586,14 @@ class Store:
 
     def log(self, user_id: str | None, user_name: str | None, action: str, target: str | None = None, detail: Any = None) -> None:
         with self._begin() as c:
+            previous = c.execute(select(EVIDENCE.c.hash).order_by(EVIDENCE.c.seq.desc()).limit(1)).scalar()
+            record = ChainRecord(seq=0, previous=previous or GENESIS, payload={"kind": "action", "user_id": user_id,
+                                                                               "user_name": user_name, "action": action,
+                                                                               "target": target, "detail": detail})
+            c.execute(EVIDENCE.insert().values(kind="action", ref=target or "", previous=record.previous,
+                                               payload=record.payload, hash=record.hash, created_at=_now()))
             c.execute(ACTIONS.insert().values(user_id=user_id, user_name=user_name, action=action, target=target, detail=detail,
-                                              created_at=_now()))
+                                              created_at=_now(), record_hash=record.hash, record_previous=record.previous))
 
     def actions(self, limit: int = 200, target: str | None = None, about: str | None = None,
                 kinds: tuple[str, ...] | None = None) -> list[dict[str, Any]]:
@@ -596,7 +629,67 @@ class Store:
         with self.engine.connect() as c:
             total = c.execute(select(func.count()).select_from(ACTIONS).where(*where)).scalar() or 0
             rows = [_row(r) for r in c.execute(select(ACTIONS).where(*where).order_by(ACTIONS.c.id.desc()).limit(limit).offset(offset))]
-        return rows, int(total)
+        return [{"hash": r["record_hash"], "previous": r["record_previous"] or GENESIS, **{k: v for k, v in r.items()
+                                                                                        if k not in ("record_hash", "record_previous")}}
+                for r in rows], int(total)
+
+    def record_evidence(self, run_id: str, payloads: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Chain a finished run's evidence records onto the ledger, in order: the run's own capture first,
+        then one per assistant run inside it as a tool, keyed on the same run identity (``<run>#1``,
+        ``<run>#2``, ...). Each payload is hashed as given — redact before calling. Returns the records as
+        written, with their chain position, link and hash."""
+        written: list[dict[str, Any]] = []
+        with self._begin() as c:
+            previous = c.execute(select(EVIDENCE.c.hash).order_by(EVIDENCE.c.seq.desc()).limit(1)).scalar() or GENESIS
+            for i, payload in enumerate(payloads):
+                record = ChainRecord(seq=0, previous=previous, payload=payload)
+                ref = run_id if i == 0 else f"{run_id}#{i}"
+                c.execute(EVIDENCE.insert().values(kind=str(payload.get("kind") or "evidence"), ref=ref, previous=record.previous,
+                                                   payload=record.payload, hash=record.hash, created_at=_now()))
+                previous = record.hash
+                written.append({"ref": ref, "previous": record.previous, "payload": record.payload, "hash": record.hash})
+        return written
+
+    def run_evidence(self, run_id: str) -> list[dict[str, Any]]:
+        """A run's evidence records, oldest first: its own capture (``ref`` the run id) and one per
+        assistant run inside it as a tool (``ref`` ``<run>#n``)."""
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(select(EVIDENCE)
+                                               .where((EVIDENCE.c.ref == run_id)
+                                                      | EVIDENCE.c.ref.startswith(f"{run_id}#", autoescape=True))
+                                               .order_by(EVIDENCE.c.seq))]
+
+    def chain_check(self) -> dict[str, Any]:
+        """Walk the whole evidence ledger — actions, runs and captures — and check every record's hash and
+        its link to the one before, then that the activity-log and run rows still match what was chained
+        for them. ``ok`` is False and ``broken_at`` the seq of the first record that does not fit: an edit
+        of a past record lands on the record itself, a deletion on the one after it."""
+        with self.engine.connect() as c:
+            rows = [_row(r) for r in c.execute(select(EVIDENCE).order_by(EVIDENCE.c.seq))]
+            actions = {r["record_hash"]: r for r in
+                       [_row(a) for a in c.execute(select(ACTIONS).where(ACTIONS.c.record_hash.is_not(None)))]}
+            runs = {r["record_hash"]: r for r in
+                    [_row(a) for a in c.execute(select(RUNS).where(RUNS.c.record_hash.is_not(None)))]}
+        records = [ChainRecord(seq=int(r["seq"]), previous=r["previous"] or GENESIS, payload=r["payload"], hash=r["hash"])
+                   for r in rows]
+        result = check_chain(records)
+        if not result.ok:
+            return {"ok": False, "checked": result.checked, "broken_at": result.broken_at, "why": result.why}
+        for r in records:
+            p = r.payload
+            if p.get("kind") == "action":
+                row = actions.get(r.hash)
+                if row is None:
+                    return {"ok": False, "checked": r.seq, "broken_at": r.seq,
+                            "why": "the activity-log entry this record chained is gone"}
+                if (row["user_id"], row["user_name"], row["action"], row["target"], row["detail"]) != \
+                        (p.get("user_id"), p.get("user_name"), p.get("action"), p.get("target"), p.get("detail")):
+                    return {"ok": False, "checked": r.seq, "broken_at": r.seq,
+                            "why": "the activity-log entry no longer matches its chained record (edited)"}
+            elif p.get("kind") == "run":
+                if r.hash not in runs:
+                    return {"ok": False, "checked": r.seq, "broken_at": r.seq, "why": "the run this record chained is gone"}
+        return {"ok": True, "checked": len(records), "broken_at": None, "why": None}
 
     def work_of_runs(self, run_ids: list[str]) -> dict[str, dict[str, Any]]:
         """Each run's piece of work: its id and title, for saying what an action on a run was about."""
