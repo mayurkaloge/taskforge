@@ -247,6 +247,11 @@ class Store:
                 held[1] = True
                 self._open.reset(token)
 
+    def ready(self) -> None:
+        """Raise if the database cannot be reached; return quietly when it answers."""
+        with self.engine.connect() as c:
+            c.execute(text("SELECT 1"))
+
     def _add_new_columns(self) -> None:
         """Columns added since a database was made (nullable ones only): added in place, the rows kept."""
         found = inspect(self.engine)

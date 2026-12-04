@@ -54,7 +54,7 @@ from agents.metrics import agent_metrics, signals
 from agents.runtime.logs import run_context
 
 log = logging.getLogger("agents.runs")
-from agents.ui import review
+from agents.ui import prometheus, review
 from agents.ui.users import SESSION_COOKIE, SIGNIN_COOKIE, TOKEN_PREFIX, TOKEN_ROLES, Auth, SignInError, User, from_claims, new_token, token_hash, token_user
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -2685,6 +2685,35 @@ def create_app(studio: Studio) -> Starlette:
         text = studio.redact(result if isinstance(result, str) else json.dumps(result, indent=2, default=str))
         return JSONResponse({"result": text[:100_000], "ms": int((time.perf_counter() - started) * 1000)})
 
+    async def health(request: Request):
+        """Liveness: the process is up. It says nothing about dependencies and carries no data, so it is left open -
+        a probe must reach it without signing in, and there is nothing in it to protect."""
+        return JSONResponse({"status": "ok"})
+
+    async def ready(request: Request):
+        """Readiness: the database - the one dependency every route shares - answers a trivial query. The answer says
+        only whether it is ready, never why not, so this is left open like the liveness probe without a leak."""
+        try:
+            await asyncio.to_thread(studio.store.ready)
+        except Exception as e:
+            log.error("readiness: the database did not answer (%s)", type(e).__name__)
+            return JSONResponse({"status": "unavailable", "database": "unreachable"}, status_code=503)
+        return JSONResponse({"status": "ok", "database": "ok"})
+
+    async def metrics_view(request: Request):
+        """The Studio's figures in Prometheus text format (agents/ui/prometheus.py). Behind sign-in - a bearer token
+        is how a scraper signs in - because they say how much work every assistant and every user has been doing
+        together, which run history already only shows to a signed-in caller. The labels name no assistant, model
+        or person, so the page carries no user content."""
+        def gather(reserved: float) -> str:
+            now = time.time()
+            runs = studio.store.metric_runs(datetime.fromtimestamp(now - Studio.METRIC_DAYS * 86400, timezone.utc))
+            return prometheus.render(runs, window_days=Studio.METRIC_DAYS, daily_budget=studio.daily_budget,
+                                     spent_today=studio.spent_today(), reserved=reserved)
+        # reserved() reads the run book the event loop keeps; it stays on the loop, the database does not.
+        return Response(await asyncio.to_thread(gather, studio.reserved()),
+                        media_type="text/plain; version=0.0.4; charset=utf-8")
+
     @contextlib.asynccontextmanager
     async def lifespan(app):
         task = asyncio.create_task(studio.scheduler())
@@ -2708,6 +2737,9 @@ def create_app(studio: Studio) -> Starlette:
 
     return Starlette(lifespan=lifespan, exception_handlers={404: no_such, 405: no_such}, routes=[
         Route("/", index),
+        Route("/healthz", health),
+        Route("/readyz", ready),
+        Route("/metrics", g(metrics_view, "user")),
         Route("/brand/{name}", asset),
         Route("/auth/login", signin),
         Route("/auth/callback", callback),
