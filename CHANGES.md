@@ -1,0 +1,3 @@
+# Changes
+
+- Verified tool-budget enforcement breadth (working brief 2b, H1): added tests/test_budget_enforcement.py, which drives the real registry factory (packs/data_engineering/tools/mapping.py:203-208) and asserts the per-run budget (calls_per_run x the assistant's cost cap, agents/runtime/local.py:37-42) is wired and enforced — the call past calls_per_run is refused. No product code changed: enforcement already holds on every route reachable (route map in the test module's docstring). A mutation check (severing the budget_usd wiring at mapping.py:208) makes both tests fail, so they are not vacuous. Reason: the brief asks for failing tests first, and report instead of changing code when enforcement holds.
