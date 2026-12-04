@@ -140,10 +140,16 @@ def score(result: dict[str, Any], expect: list[dict[str, Any]], folder: Path | N
             partly = [n for n, values in enumerate(items, 1) if wanted & values]
             scores.append(Score(what, full, "" if full else f"items {partly} hold only some of them" if partly else "no item holds them"))
         elif "excludes" in item:
+            if _missing(result, item["in"]):
+                scores.append(Score(what, False, f"the result has no {item['in']}"))
+                continue
             unwanted = {str(v).strip() for v in item["excludes"]}
             hits = [n for n, values in enumerate(items_at(result, item["in"]), 1) if unwanted & values]
             scores.append(Score(what, not hits, f"items {hits} hold them" if hits else ""))
         elif "count" in item:
+            if _missing(result, item["count"]):
+                scores.append(Score(what, False, f"the result has no {item['count']}"))
+                continue
             n = len(items_at(result, item["count"])) if isinstance(_walk(result, item["count"]), list) else 0
             ok = item.get("min", n) <= n <= item.get("max", n)
             scores.append(Score(what, ok, "" if ok else f"there are {n}"))
@@ -218,3 +224,16 @@ def _walk(result: Any, path: str) -> Any:
             return node
         node = node.get(key) if isinstance(node, dict) else None
     return node
+
+
+def _missing(result: Any, path: str) -> bool:
+    """The path names nothing in the result: a key along it is absent or its value is None. A list met along the
+    way is left to the per-item checks (items_at), so only a wholly absent path counts as missing."""
+    node = result
+    for key in (k for k in str(path).split(".") if k):
+        if isinstance(node, list):
+            return False
+        if not isinstance(node, dict) or key not in node or node[key] is None:
+            return True
+        node = node[key]
+    return False
