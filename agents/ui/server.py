@@ -842,13 +842,10 @@ class Studio:
                     result.cost = record.get("cost")
                 except Exception as e:
                     result.error = self.redact(f"{type(e).__name__}: {e}")[:800]
-                    results.append(result)
-                    break
                 results.append(result)
                 state["done_cases"] = len(results)
             report["served"] = served_in([(self.store.run(r.folder) or {}).get("served") for r in results if r.folder])
-            report.update(summary(results), finished=time.time(), complete=len(results) == len(pairs) and not any(
-                r.error and not r.folder for r in results), job=job)
+            report.update(summary(results), finished=time.time(), complete=len(results) == len(pairs), job=job)
             save_report(report, self.reports_dir / d.spec.name / f"{model_folder(model)}-{time.strftime('%Y%m%d-%H%M%S')}")
         except Exception as e:
             state["error"] = self.redact(f"{type(e).__name__}: {e}")[:800]

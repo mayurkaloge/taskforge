@@ -11,3 +11,9 @@
 - `agents/state.py`: `Store.ready()` — a trivial database query, so a readiness probe can report a real dependency rather than a constant 200.
 - `agents/ui/server.py`: three new routes. `/healthz` (liveness, open — carries no data), `/readyz` (open — says only whether the database answers, never why), `/metrics` (behind sign-in like run history, bearer token for scrapers; labels carry platform enums only, no assistant, model, user or configuration names). No existing route changed.
 - `tests/test_health_metrics.py` (new): covers the endpoints' behaviour and security posture — open liveness, readiness with an unreachable database that leaks nothing (not even the address), metrics refused to an unsigned caller, metrics served to a session and to a bearer token, no user content or secrets in the exposition.
+- Fixed: the eval runner stopped at the first case that raised, so remaining cases never ran, the report was saved
+  incomplete, and `trust()` (which requires a complete report) could never match it — one misconfigured case silently
+  blocked certification visibility. A raising case now records its error and the loop carries on. Regression test:
+  `tests/test_trust.py::test_an_evaluation_records_a_raising_case_and_still_runs_the_rest` (fails before, passes
+  after). Files: `agents/ui/server.py` (`_evaluate`), `tests/test_trust.py`. Python 3.11.18: 606 passed before,
+  607 passed after.
