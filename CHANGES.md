@@ -1,0 +1,4 @@
+# Changes
+
+- `agents/runtime/definition.py`: `reachable_data()` now also collects the data kinds declared by the scripts of a nested assistant's skills (assistant-as-tool). It previously read only the nested definition's `tools`, so a composed assistant's model could receive a data kind its provider is not approved for (the nested assistant's own policy check covered its own model, not the caller's). `agents/runtime/definition.py:283-309`; test `tests/test_data_policy.py::test_a_nested_assistants_skill_scripts_data_counts_towards_the_callers_policy` (fails before, passes after).
+- Note, not a change: `tests/test_trust.py::test_each_status_follows_from_the_cases_and_the_last_report` is flaky at the baseline commit (timing-dependent; failed 3 of 5 solo runs with no local modifications). Left untouched.
