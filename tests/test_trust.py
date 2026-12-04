@@ -27,6 +27,16 @@ def test_expectations_anyone_can_write_are_scored_with_reasons():
     assert problems([{"includes": ["y"]}])[0].endswith("in, the path of the list they are in") and problems([]) and not problems([{"declines": True}])
 
 
+def test_an_expectation_on_a_path_the_result_lacks_does_not_pass_vacuously():
+    scored = score({"summary": "x"}, [{"count": "findings", "max": 0}, {"excludes": ["P-1001"], "in": "findings.records"},
+                                      {"count": "findings", "min": 1}, {"excludes": ["P-1001"], "in": "citations.document"}])
+    assert [s.passed for s in scored] == [False, False, False, False]
+    assert scored[0].detail == "the result has no findings" and scored[1].detail == "the result has no findings.records"
+    kept = score({"findings": [], "citations": []}, [{"count": "findings", "max": 0}, {"excludes": ["P-1001"], "in": "findings.records"},
+                                                     {"count": "citations", "min": 1}])
+    assert [s.passed for s in kept] == [True, True, False]
+
+
 def test_a_field_equals_a_value_as_written_not_as_text():
     answer = {"answer": "The documents don't say.", "answered": False, "citations": [], "pages": 3, "status": "Done"}
     scored = score(answer, [{"equals": False, "in": "answered"}, {"equals": True, "in": "answered"}, {"equals": 3, "in": "pages"},
