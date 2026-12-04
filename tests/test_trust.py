@@ -159,6 +159,36 @@ def test_an_evaluation_runs_each_case_as_a_run_and_certifies_the_assistant(studi
     job = studio.get("/api/jobs").json()[0]
     assert job["title"].startswith("Evaluation of checker") and len(studio.get(f"/api/jobs/{job['id']}").json()["runs"]) == 2
 
+def test_an_evaluation_records_a_raising_case_and_still_runs_the_rest(studio, monkeypatch):
+    s = studio.studio
+    real_start = s.start
+
+    def start_unless_boom(agent, request, *rest, **kw):
+        if "boom" in request:
+            raise ValueError("the tool server is unreachable")
+        return real_start(agent, request, *rest, **kw)
+
+    monkeypatch.setattr(s, "start", start_unless_boom)
+    assistant(studio.folder, "checker")
+    studio.post("/api/agents/checker/cases", json={"cases": [
+        {"name": "first", "request": "Check the first thing.", "expect": [{"not_contains": "zz-never-zz"}]},
+        {"name": "second", "request": "boom", "expect": [{"not_contains": "zz-never-zz"}]},
+        {"name": "third", "request": "Check the third thing.", "expect": [{"not_contains": "zz-never-zz"}]}]})
+    assert studio.post("/api/agents/checker/evals", json={"model": "test", "max_cost": 1}).status_code == 200
+    for _ in range(100):
+        state = studio.get("/api/agents/checker/evals").json()
+        if state["running"]["done"]:
+            break
+        time.sleep(0.1)
+    assert state["running"]["done_cases"] == 3
+    report = state["reports"][0]
+    by_name = {r["case"]: r for r in report["results"]}
+    assert set(by_name) == {"first", "second", "third"}
+    assert "the tool server is unreachable" in by_name["second"]["error"] and not by_name["second"]["passed"]
+    assert by_name["first"]["folder"] and by_name["third"]["folder"]
+    assert report["complete"] is True
+    assert state["trust"]["status"] == "failing"
+
 
 def test_coverage_of_a_reference_set_and_comparison_with_a_reference_file(tmp_path):
     (tmp_path / "expected").mkdir()
