@@ -41,6 +41,7 @@ from agents.runtime import (
     load_data_policy, load_pins, load_servers, load_tools, reachable_data, redact, run_agent, server_toolset, total_cost,
 )
 from agents.runtime.definition import default_domain, domain_preamble, find_definition
+from agents.ui import export
 from agents.runtime.evidence import GENESIS, ChainRecord, capture_payload, messages_json, to_json_line, tool_results_json
 from agents.runtime.packs import enabled_packs, pack_of
 from agents.runtime.yamlfast import safe_load
@@ -1837,6 +1838,35 @@ class Studio:
                 out[name] = self.redact(p.read_text(encoding="utf-8"))[:200_000]
         return out
 
+    def export_pack(self, run_id: str, user: User | None) -> tuple[bytes, str]:
+        """A signed-off result as one verifiable bundle (agents/ui/export.py): the report as a Word document,
+        the findings as an Excel sheet, the run's whole evidence — its capture and one per assistant run inside
+        it — re-chained so the bundle verifies on its own, and a manifest of hashes over the lot. Refused before
+        sign-off: an export is a receipt for a result someone has accepted."""
+        run = self.own_run(run_id, user)
+        if not run.get("accepted"):
+            raise ValueError("sign off this result before exporting it")
+        if (output := self._output(run_id)) is None:
+            raise ValueError("this run has no result to export")
+        rows = self.store.run_evidence(run_id)
+        if not rows:
+            raise ValueError("this run has no evidence captured: nothing to export")
+        output = json.loads(self.redact(json.dumps(output)))
+        job = self.store.job(run["job_id"]) if run.get("job_id") else None
+        if job is not None:
+            job = json.loads(self.redact(json.dumps(job, default=str)))
+        found = review.items(output) or []
+        names = self.store.names()
+        lines = review.review(found, self.store.decisions(run["job_id"]) if run.get("job_id") else [])
+        for line in lines:
+            for d in (line, line["earlier"] or {}):
+                if d.get("by"):
+                    d["by"] = names.get(d["by"], d["by"])
+        files = export.bundle(job=job, run=run, output=output, evidence_rows=rows, lines=lines,
+                              signed_off_by=self.redact(names.get(run.get("accepted_by") or "", run.get("accepted_by") or "")),
+                              exported_by=self.redact(names.get(user.id, user.id) if user else ""))
+        return export.zip_bytes(files), run["id"].replace("/", "-") + ".zip"
+
     SOURCE_ENV = "SOURCE_"
     API_SPECS = ROOT / "agents" / "config" / "apis"
 
@@ -2699,6 +2729,12 @@ def create_app(studio: Studio) -> Starlette:
     async def evidence_check(request: Request):
         return JSONResponse(studio.store.chain_check())
 
+    async def export_run(request: Request):
+        rid = run_id(request)
+        body, name = studio.export_pack(rid, request.state.user)
+        return Response(body, media_type="application/zip",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
     async def servers(request: Request):
         return JSONResponse(studio.servers())
 
@@ -2796,6 +2832,7 @@ def create_app(studio: Studio) -> Starlette:
         Route("/api/runs/{agent}/{folder}/tool-calls", g(tool_calls)),
         Route("/api/runs/{agent}/{folder}/evidence", g(run_evidence)),
         Route("/api/runs/{agent}/{folder}/evidence.jsonl", g(run_evidence_lines)),
+        Route("/api/runs/{agent}/{folder}/export", g(export_run, log="export_run")),
         Route("/api/evidence/check", g(evidence_check)),
         Route("/api/runs/{agent}/{folder}/input", g(run_input)),
         Route("/api/runs/{agent}/{folder}/result", g(run_result)),
