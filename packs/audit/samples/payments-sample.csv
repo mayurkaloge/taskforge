@@ -1,0 +1,9 @@
+payment_id,date,supplier_id,supplier_name,item,amount,approver_1,approver_2
+P-1001,2025-04-03,S-01,Sharma Constructions,cement,1450000,AO-12,AO-07
+P-1002,2025-04-09,S-02,Metro Supplies,steel rods,980000,AO-12,
+P-1003,2025-04-11,S-02,Metro Supplies,steel rods,990000,AO-12,
+P-1004,2025-04-20,S-02,Metro Supplies,steel rods,970000,AO-03,
+P-1005,2025-05-02,S-03,City Electricals,cabling,2150000,AO-07,
+P-1006,2025-05-15,S-04,Metro Supply Co,steel rods,610000,AO-03,
+P-1007,2025-06-01,S-01,Sharma Constructions,cement,1210000,AO-07,AO-12
+P-1008,2025-06-18,S-05,Prime Traders,paint,1320000,AO-03,

@@ -1,0 +1,108 @@
+{
+ "list_collections": {
+  "description": "The document collections that can be searched, with how many documents and passages each holds.",
+  "input_schema": {
+   "type": "object",
+   "properties": {},
+   "title": "list_collectionsArguments"
+  }
+ },
+ "list_documents": {
+  "description": "The documents indexed in a collection: name, status and number of passages.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "collection": {
+     "default": "",
+     "title": "Collection",
+     "type": "string"
+    },
+    "offset": {
+     "default": 0,
+     "title": "Offset",
+     "type": "integer"
+    },
+    "limit": {
+     "default": 100,
+     "title": "Limit",
+     "type": "integer"
+    }
+   },
+   "title": "list_documentsArguments"
+  }
+ },
+ "search_documents": {
+  "description": "Search the indexed documents for passages that answer a question. Returns the passages ranked best first,\n        each with an id, the document and page it comes from and its text, plus whether they are judged sufficient to\n        answer it and, if not, what is missing. Ask one specific question per search; to cover a broad request,\n        search several times with narrower questions. Cite passages by their id.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "question": {
+     "title": "Question",
+     "type": "string"
+    },
+    "collection": {
+     "default": "",
+     "title": "Collection",
+     "type": "string"
+    },
+    "filters": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         {
+          "type": "string"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Filters"
+    },
+    "strategy": {
+     "anyOf": [
+      {
+       "enum": [
+        "fast",
+        "corrective"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Strategy"
+    },
+    "top_k": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Top K"
+    }
+   },
+   "required": [
+    "question"
+   ],
+   "title": "search_documentsArguments"
+  }
+ }
+}

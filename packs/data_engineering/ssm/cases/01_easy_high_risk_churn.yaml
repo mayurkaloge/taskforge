@@ -1,0 +1,34 @@
+id: ssm-01-high-risk-churn
+level: easy
+datasource: TELECOM
+description: Customers at high churn risk - overdue money AND unresolved support tickets.
+
+target:
+  table: TELECOM.poc2.public.high_risk_churn_view
+  grain: one row per customer
+
+sources:
+  - alias: f
+    table: TELECOM.poc2.public.customer_summary_fact
+
+joins: []
+
+filters:
+  - rule: f.total_overdue_amount > 0 AND f.active_open_tickets > 0
+    status: TO CONFIRM
+
+mappings:
+  - {target_column: customer_id,          source: f.customer_id,          rule: direct}
+  - {target_column: plan_type,            source: f.plan_type,            rule: direct}
+  - {target_column: total_overdue_amount, source: f.total_overdue_amount, rule: direct}
+  - {target_column: active_open_tickets,  source: f.active_open_tickets,  rule: direct}
+
+expected_behaviour:
+  - All 4 target columns mapped; no other columns selected.
+  - The filter is applied.
+
+reference_sql: |
+  SELECT f.customer_id, f.plan_type, f.total_overdue_amount, f.active_open_tickets
+  FROM poc2.public.customer_summary_fact f
+  WHERE f.total_overdue_amount > 0
+    AND f.active_open_tickets > 0

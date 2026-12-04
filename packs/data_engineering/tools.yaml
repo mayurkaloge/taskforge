@@ -1,0 +1,58 @@
+groups:
+  - title: Files the user uploads
+    module: packs.data_engineering.tools.mapping:toolset
+    data: rules
+    tools:
+      read_mapping_sheet: Read an uploaded mapping sheet
+
+  - title: Tables and columns
+    module: packs.data_engineering.catalogs.ddl:toolset
+    data: metadata
+    tools:
+      find_tables: Find tables by name
+      get_table_columns: Get a table's columns and types
+
+  - title: Data catalog
+    server: meridian
+    data: metadata
+    tools:
+      search_data_assets: Search the data catalog
+      get_data_asset_details: Table details, tags and PII flags
+      find_join_path: Find how two tables join
+
+  - title: Data and quality
+    server: meridian
+    tools:
+      preview_data_asset: {label: Preview a few masked rows, data: rows}
+      get_data_quality_profile: {label: Data quality profile of a table, data: profile}
+
+  - title: Queries
+    server: meridian
+    note: Reads data values. One read-only statement per call, on the datasources named in MERIDIAN_SQL_DATASOURCES (.env);
+      the model sees the first rows and the row count, never whole tables.
+    tools:
+      execute_sql: {label: Run a read-only query, data: rows}
+
+  - title: Lineage
+    server: meridian
+    data: metadata
+    tools:
+      get_upstream_lineage: Where a table's data comes from
+      get_downstream_lineage: What depends on a table
+
+  - title: Generators
+    note: These run a model of their own, so each call costs money and has its own cost cap. Their data is what the
+      tools of the assistant they run bring.
+    tools:
+      ssm_to_sql:
+        label: Turn mapping-sheet rows into checked Spark SQL
+        module: packs.data_engineering.tools.mapping:toolset
+        runs: ssm-branch-sql
+        checks: [packs.data_engineering.tools.mapping:SQL_IS_THE_GENERATORS]
+        part: driving_table
+        part_name: branch
+
+suggested:
+  sql: [read_mapping_sheet, find_tables, get_table_columns]
+  pyspark: [find_tables, get_table_columns]
+  mapping_sheet: [read_mapping_sheet, find_tables, get_table_columns]

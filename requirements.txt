@@ -1,0 +1,16 @@
+pydantic-ai-slim[openai,anthropic,mcp,dbos]==2.57.0
+opentelemetry-api==1.45.2
+opentelemetry-sdk==1.45.2
+opentelemetry-exporter-otlp-proto-http==1.45.2
+mcp==2.3.0
+python-dotenv==1.2.4
+httpx==0.28.1
+pyyaml
+sqlglot==30.24.0
+sqlalchemy==2.0.44
+psycopg[binary]==3.3.8
+PyJWT[crypto]==2.15.1
+cryptography==50.0.2
+openpyxl==3.1.5
+tzdata==2025.2
+pytest==9.1.1

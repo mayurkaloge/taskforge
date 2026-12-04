@@ -1,0 +1,12 @@
+groups:
+  - title: Files in a folder
+    server: files
+    data: documents
+    note: Read only. The server can also write, edit and move files; those tools are not approved.
+    tools:
+      list_allowed_directories: The folder it may read
+      list_directory: List a folder
+      directory_tree: A folder's tree
+      search_files: Find files by name pattern
+      get_file_info: A file's size and dates
+      read_text_file: Read a text file

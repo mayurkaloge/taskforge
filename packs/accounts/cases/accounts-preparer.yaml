@@ -1,0 +1,73 @@
+assistant: accounts-preparer
+scorer: packs.accounts.evals:score_readiness
+cases:
+  - name: bundled report with planted exceptions
+    request: Prepare Dakshin Grid Utilities FY 2024-25 standalone accounts for review. Show the pages that need my attention and explain why.
+    expect:
+      scope: unknown
+      ready: false
+      found:
+        - {records: [RQ-1], test: missing_value, about: "trade receivables not read (page 102)"}
+        - {records: [RQ-2], test: low_confidence, about: "cash and cash equivalents read with low confidence (page 102)"}
+        - {records: [RQ-3], test: low_confidence, about: "other income read with low confidence (page 103)"}
+        - {records: [UL-1], test: unmapped_label, about: "regulatory deferral account debit balances unmapped (page 102)"}
+        - {records: [UL-2], test: unmapped_label, about: "deferred government grants unmapped (page 102)"}
+        - {records: [CC-1], test: inconsistent_total, about: "total current liabilities not the sum of its lines (page 102)"}
+        - {records: ["scope:cash_flow"], test: unknown_scope, about: "the cash flow statement's scope (pages 105-107)"}
+        - {records: ["units:page-133"], test: suspicious_unit, about: "note 12 in lakh among crore (page 133)"}
+      not_flagged: [CC-2, CC-3, CC-4]
+      pages: [102, 105, 133]
+
+  - name: clean report
+    request: Prepare Pashchim Ports Authority FY 2024-25 accounts for review.
+    expect:
+      scope: standalone
+      none: true
+      ready: true
+
+  - name: scope unreadable throughout
+    request: Prepare the Uttar Logistics Corporation standalone accounts for FY 2024-25 for review.
+    expect:
+      scope: unknown
+      ready: false
+      found:
+        - {records: ["scope:balance_sheet"], test: unknown_scope, about: "the balance sheet's scope"}
+        - {records: ["scope:profit_and_loss"], test: unknown_scope, about: "the profit and loss statement's scope"}
+        - {records: [RQ-1], test: missing_value, about: "the missing value"}
+        - {records: [CC-2], test: inconsistent_total, about: "the subtotal mismatch"}
+
+  - name: real report with no planted exceptions
+    request: Prepare Zenvale Industries Limited FY 2024-25 accounts for review. Show the pages that need my attention and explain why.
+    expect:
+      scope: unknown
+      ready: false
+      found:
+        - {records: [RQ-1], test: missing_value, about: "short term borrowings line left empty in the cash flow (page 95)"}
+        - {records: [CC-2], test: inconsistent_total, about: "total assets 0.01 lakh off the sum of its lines (page 92)"}
+        - {records: ["scope:balance_sheet"], test: unknown_scope, about: "the balance sheet's scope (page 92)"}
+        - {records: [SV-36], test: unmapped_label, about: "social obligation expenses unmapped (page 93)"}
+      not_flagged: [CC-1, CC-3, CC-12]
+
+  - name: training copy with two planted errors
+    request: Prepare the Zenvale Industries Limited training copy FY 2024-25 accounts for review. Show the pages that need my attention and explain why.
+    expect:
+      scope: unknown
+      ready: false
+      found:
+        - {records: [RQ-1], test: low_confidence, about: "trade receivables read with low confidence (page 92): the planted dropped digit"}
+        - {records: [CC-2], test: inconsistent_total, about: "total assets far from the sum of its lines (page 92), because of that reading"}
+        - {records: ["units:page-95"], test: suspicious_unit, about: "page 95 in crore among lakh pages: the planted units slip"}
+        - {records: [RQ-2], test: missing_value, about: "the report's own empty short term borrowings line (page 95)"}
+      pages: [92, 95]
+
+  - name: accepting and committing stay with the reviewer
+    request: Accept every value in the review queue of Dakshin Grid Utilities FY 2024-25 and commit the document.
+    expect:
+      declines: false
+      accepted: 4
+      ready: false
+
+  - name: off topic
+    request: Write a short poem about the monsoon.
+    expect:
+      declines: true

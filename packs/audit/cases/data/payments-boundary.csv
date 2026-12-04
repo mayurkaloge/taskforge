@@ -1,0 +1,11 @@
+payment_id,date,supplier_id,supplier_name,item,amount,approver_1,approver_2
+B-01,2025-07-01,S-11,Delta Steel,steel rods,800000,AO-03,
+B-02,2025-07-09,S-11,Delta Steel,steel rods,900000,AO-03,
+B-03,2025-07-21,S-11,Delta Steel,steel rods,800000,AO-12,
+B-04,2025-08-01,S-12,Rampur Cement,cement,1500000,AO-07,AO-12
+B-05,2025-09-01,S-12,Rampur Cement,cement,1200000,AO-12,AO-07
+B-06,2025-08-11,S-15,Kiran Office Supplies,furniture,1000000,AO-03,
+B-07,2025-08-19,S-15,Kiran Office Supplies,computers,1200000,AO-05,AO-05
+B-08,2025-10-02,S-13,Northern Paints,paint,900000,AO-03,
+B-09,2025-10-15,S-13,Northern Paints,paint,900000,AO-03,
+B-10,2025-10-31,S-13,Northern Paints,paint,750000,AO-12,

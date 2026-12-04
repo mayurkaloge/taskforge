@@ -1,0 +1,16 @@
+mode: dev
+
+roles:
+  user: [viewer]
+  builder: [member]
+  admin: [admin, owner]
+
+permissions:
+  tools: [tool-managers]
+  packs: [pack-superadmins]
+
+dev_users:
+  - {id: admin, name: Admin, role: admin, packs: [documents, audit, data_engineering], permissions: [packs]}
+  - {id: builder, name: Builder, role: builder}
+  - {id: engineer, name: Platform engineer, role: builder, permissions: [tools]}
+  - {id: auditor, name: Auditor, role: user}

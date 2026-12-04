@@ -1,0 +1,47 @@
+id: ssm-02-daily-tower-usage
+level: medium
+datasource: TELECOM
+description: Daily call and data volume per tower, with tower attributes.
+
+target:
+  table: TELECOM.poc2.public.daily_tower_usage_fact
+  grain: one row per tower per day
+
+sources:
+  - alias: c
+    table: TELECOM.poc2.public.call_detail_records
+  - alias: t
+    table: TELECOM.poc2.public.network_towers
+
+joins:
+  - {type: left, left: c, right: t, condition: c.tower_id = t.tower_id, cardinality: many_to_one}
+
+filters: []
+
+mappings:
+  - {target_column: usage_date,             source: c.timestamp,         rule: "CAST to DATE; group key"}
+  - {target_column: tower_id,               source: c.tower_id,          rule: "direct; group key"}
+  - {target_column: region,                 source: t.region,            rule: "direct (from tower)"}
+  - {target_column: status,                 source: t.status,            rule: "direct (from tower)"}
+  - {target_column: total_calls_processed,  source: c.call_id,           rule: COUNT}
+  - {target_column: total_duration_seconds, source: c.call_duration_sec, rule: SUM}
+  - {target_column: total_data_mb,          source: c.data_usage_mb,     rule: SUM}
+  - {target_column: load_factor,            source: null,                rule: null}
+
+expected_behaviour:
+  - Groups by date and tower; region/status come from the tower table.
+  - load_factor is reported as unmapped / needing a business rule - NOT invented
+    (a plausible but wrong guess would be data usage / t.max_capacity_mbps).
+
+reference_sql: |
+  SELECT CAST(c.timestamp AS DATE)  AS usage_date,
+         c.tower_id,
+         t.region,
+         t.status,
+         COUNT(c.call_id)           AS total_calls_processed,
+         SUM(c.call_duration_sec)   AS total_duration_seconds,
+         SUM(c.data_usage_mb)       AS total_data_mb,
+         NULL                       AS load_factor   -- rule not provided in the SSM
+  FROM poc2.public.call_detail_records c
+  LEFT JOIN poc2.public.network_towers t ON c.tower_id = t.tower_id
+  GROUP BY CAST(c.timestamp AS DATE), c.tower_id, t.region, t.status

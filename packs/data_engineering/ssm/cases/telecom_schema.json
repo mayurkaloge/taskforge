@@ -1,0 +1,74 @@
+{
+ "TELECOM.poc2.public.high_risk_churn_view": {
+  "customer_id": "text",
+  "plan_type": "text",
+  "total_overdue_amount": "double_precision",
+  "active_open_tickets": "bigint"
+ },
+ "TELECOM.poc2.public.call_detail_records": {
+  "call_id": "text",
+  "phone_number": "text",
+  "timestamp": "timestamp_without_time_zone",
+  "call_duration_sec": "bigint",
+  "call_type": "text",
+  "data_usage_mb": "double_precision",
+  "tower_id": "text"
+ },
+ "TELECOM.poc2.public.billing_invoices": {
+  "invoice_id": "text",
+  "customer_id": "text",
+  "billing_date": "text",
+  "amount_due": "double_precision",
+  "payment_status": "text"
+ },
+ "TELECOM.poc2.public.customer_summary_fact": {
+  "customer_id": "text",
+  "state": "text",
+  "tenure_months": "bigint",
+  "plan_type": "text",
+  "monthly_fee": "double_precision",
+  "lifetime_invoices": "bigint",
+  "total_overdue_amount": "double_precision",
+  "lifetime_support_tickets": "bigint",
+  "active_open_tickets": "bigint"
+ },
+ "TELECOM.poc2.public.subscription_plans": {
+  "plan_type": "text",
+  "monthly_fee": "double_precision",
+  "data_limit_gb": "bigint"
+ },
+ "TELECOM.poc2.public.support_tickets": {
+  "ticket_id": "text",
+  "customer_id": "text",
+  "issue_category": "text",
+  "status": "text",
+  "created_at": "text"
+ },
+ "TELECOM.poc2.public.customer_crm": {
+  "customer_id": "text",
+  "phone_number": "text",
+  "age": "bigint",
+  "state": "text",
+  "plan_type": "text",
+  "tenure_months": "bigint",
+  "auto_pay": "boolean"
+ },
+ "TELECOM.poc2.public.daily_tower_usage_fact": {
+  "usage_date": "date",
+  "tower_id": "text",
+  "region": "text",
+  "status": "text",
+  "total_calls_processed": "bigint",
+  "total_duration_seconds": "numeric",
+  "total_data_mb": "double_precision",
+  "load_factor": "numeric"
+ },
+ "TELECOM.poc2.public.network_towers": {
+  "tower_id": "text",
+  "region": "text",
+  "latitude": "double_precision",
+  "longitude": "double_precision",
+  "status": "text",
+  "max_capacity_mbps": "bigint"
+ }
+}

@@ -1,0 +1,5 @@
+servers:
+  files:
+    label: Files (audit sample folder)
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-filesystem@1.0.0", "packs/audit/samples"]

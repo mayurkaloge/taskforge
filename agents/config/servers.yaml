@@ -1,0 +1,15 @@
+servers:
+  thinking:
+    label: Step-by-step thinking
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-sequential-thinking@1.0.0"]
+  everything:
+    label: MCP reference test server
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-everything@1.0.0"]
+
+  petstore:
+    label: Petstore demo API
+    openapi: https://petstore3.swagger.io/api/v3/openapi.json
+    timeout: 60
+    max_result_chars: 30000

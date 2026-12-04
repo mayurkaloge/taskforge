@@ -1,0 +1,6 @@
+servers:
+  knowledge:
+    label: Knowledge API (documents)
+    script: agents/knowledge/server.py
+    env: [KNOWLEDGE_API_URL]
+    user: true

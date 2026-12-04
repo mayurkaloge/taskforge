@@ -1,0 +1,9 @@
+servers:
+  accounts_app:
+    label: Accounts application
+    openapi: packs/accounts/standin/openapi.json
+    url_env: ACCOUNTS_APP_URL
+    health: /healthz
+    key_env: ACCOUNTS_APP_KEY
+    timeout: 30
+    max_result_chars: 40000

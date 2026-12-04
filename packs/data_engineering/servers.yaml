@@ -1,0 +1,8 @@
+servers:
+  meridian:
+    label: MERIDIAN
+    url_env: MERIDIAN_BASE_URL
+    path: /api/v2/mcp/sse
+    key_env: MERIDIAN_MCP_API_KEY
+    env: [MERIDIAN_SQL_DATASOURCES]
+    wrap: packs.data_engineering.meridian:MeridianResultShaper

@@ -1,0 +1,6 @@
+supplier_id,supplier_name,tax_id,bank_account,address
+S-11,Delta Steel,TX-21011,ACC-81001,"5 Foundry Road, Rampur"
+S-12,Rampur Cement,TX-21012,ACC-81002,"77 Kiln Street, Rampur"
+S-13,Northern Paints,TX-21013,ACC-81003,"14 Mill Road, Nagpur"
+S-14,Northern Paint House,TX-21014,ACC-81003,"2 Station Road, Nagpur"
+S-15,Kiran Office Supplies,TX-21015,ACC-81005,"40 Court Road, Sitapur"

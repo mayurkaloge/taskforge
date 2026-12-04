@@ -1,0 +1,11 @@
+name: audit
+label: Audit
+version: "0.1"
+description: >
+  Audit work for a central audit agency: finding exceptions in transaction data, each backed by the records and the
+  rule they break, for an auditor to review and sign off.
+requires: [documents]
+outputs:
+  - packs.audit.outputs.findings
+certify: {pass_rate: 1.0}
+data_folders: [samples]

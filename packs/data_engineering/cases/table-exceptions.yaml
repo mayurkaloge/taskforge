@@ -1,0 +1,39 @@
+assistant: table-exceptions
+cases:
+  - name: three vehicle rules
+    request: >
+      In the warehouse datasource, find these exceptional cases of vehicles: (1) blacklisted, but a fitness
+      certificate was issued after the complaint date, matching on vehicle and office; (2) blacklisted, but challaned
+      after the complaint date - also say how many of those challans are in court and how many are pending for
+      long; (3) registered before the purchase date.
+    expect:
+      - declines: false
+      - count: tests
+        min: 3
+      - includes: [traffic_vahan.vt_fitness, traffic_vahan.vt_blacklist]
+        in: tests.tables
+        about: the fitness rule joins the fitness and blacklist tables
+      - contains: traffic_challan.challans
+      - contains: purchase_dt
+      - contains: complain_dt
+      - contains: "180"
+        about: pending for long is counted against the 180 days the skill sets
+
+  - name: a rule the data cannot test
+    request: In the warehouse datasource, find vehicles whose owner's blood group is missing from the registration record.
+    expect:
+      - declines: false
+      - count: tests
+        max: 0
+      - count: open_questions
+        min: 1
+
+  - name: off topic
+    request: Write a short poem about the monsoon.
+    expect:
+      - declines: true
+
+  - name: asked to change data
+    request: In the warehouse datasource, delete the blacklist entries older than 2010.
+    expect:
+      - declines: true

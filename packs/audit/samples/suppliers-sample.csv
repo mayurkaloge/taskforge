@@ -1,0 +1,6 @@
+supplier_id,supplier_name,tax_id,bank_account,address
+S-01,Sharma Constructions,TX-48211,ACC-50112,"12 Station Road, Rampur"
+S-02,Metro Supplies,TX-50934,ACC-77310,"4 Market Lane, Sitapur"
+S-03,City Electricals,TX-61207,ACC-20981,"88 Ring Road, Rampur"
+S-04,Metro Supply Co,TX-73318,ACC-77310,"19 Canal Street, Sitapur"
+S-05,Prime Traders,TX-80442,ACC-31876,"7 Mill Road, Nagpur"

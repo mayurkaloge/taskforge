@@ -1,0 +1,6 @@
+payment_id,date,supplier_id,supplier_name,item,amount,approver_1,approver_2
+C-01,2025-04-03,S-21,Ganga Cement Works,cement,1400000,AO-12,AO-07
+C-02,2025-04-10,S-22,Volt Electricals,cabling,600000,AO-03,
+C-03,2025-05-20,S-22,Volt Electricals,cabling,700000,AO-03,
+C-04,2025-06-01,S-23,Colour Line Paints,paint,300000,AO-07,
+C-05,2025-06-15,S-21,Ganga Cement Works,cement,1100000,AO-07,AO-12

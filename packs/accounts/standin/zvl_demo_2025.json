@@ -1,0 +1,1356 @@
+{
+ "values": [
+  {
+   "id": "SV-1",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Share Capital",
+   "value": 9133.24,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-2",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Reserves and Surplus",
+   "value": -4344.99,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-3",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Long Term Borrowings",
+   "value": 51924.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-4",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Other Long Term Liabilities",
+   "value": 1683.17,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-5",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Long Term Provisions",
+   "value": 2072.85,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-6",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Short Term Borrowings",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-7",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Trade Payable MSME",
+   "value": 3923.82,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-8",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Trade Payable Other than MSME",
+   "value": 22830.53,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-9",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Other Current Liabilities",
+   "value": 12805.42,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-10",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Short Term Provisions",
+   "value": 93.49,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-11",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Total equity and liabilities",
+   "value": 100121.53,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-12",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Property, Plant & Equipment",
+   "value": 3427.14,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-13",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Capital Work-in-Progress",
+   "value": 1509.8,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-14",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Intangible Assets",
+   "value": 220.72,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-15",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Non Current Investments",
+   "value": 5.2,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-16",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Long Term Loans and Advances",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-17",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Other Non Current Assets",
+   "value": 354.72,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-18",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Inventories",
+   "value": 9215.54,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-19",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Trade Receivables",
+   "value": 5130.92,
+   "units": "INR lakh",
+   "confidence": 0.48,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-20",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Cash and Cash Equivalents",
+   "value": 13620.06,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-21",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Short Term Loans and Advances",
+   "value": 1135.98,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-22",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Other Current Assets",
+   "value": 19323.13,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-23",
+   "page": 92,
+   "statement": "balance_sheet",
+   "label": "Total assets",
+   "value": 100121.53,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-24",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Gross Sale",
+   "value": 40787.32,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-25",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Less : GST",
+   "value": 811.95,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-26",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Net Sale",
+   "value": 39975.37,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-27",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Other Operating Revenue",
+   "value": 2363.83,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-28",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Total Revenue from Operations",
+   "value": 42339.2,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-29",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Other Income",
+   "value": 5785.58,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-30",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Total Income",
+   "value": 48124.78,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-31",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Cost of Materials Consumed",
+   "value": 38813.08,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-32",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Change in Inventories",
+   "value": -2132.1,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-33",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Employees Benefits Expenses",
+   "value": 3201.91,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-34",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Finance Cost",
+   "value": 4119.26,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-35",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Depreciation and Amortisation Expenses",
+   "value": 306.26,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-36",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Social Obligation Expenses",
+   "value": 11.09,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": false
+  },
+  {
+   "id": "SV-37",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Other Expenses",
+   "value": 5422.42,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-38",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Total Expenditure",
+   "value": 49741.92,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-39",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Profit before exceptional extraordinary items",
+   "value": -1617.14,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-40",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Prior Period Income/(Expenses)",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-41",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Exceptional Item {Income/(Expenses)}",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-42",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Profit before extraordinary item",
+   "value": -1617.14,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-43",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Extraordinary item",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-44",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Profit before tax",
+   "value": -1617.14,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-45",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Tax Expenses of continuing operation",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-46",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Profit/(Loss) for the period from continuing operations",
+   "value": -1617.14,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-47",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Profit/(Loss) for the period [Profit After Tax]",
+   "value": -1617.14,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-48",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Basic Earning Per Share",
+   "value": -177.06,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-49",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Basic Earning Per Share (Excluding extraordinary income)",
+   "value": -177.06,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-50",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Diluted Earning Per Share",
+   "value": -177.06,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-51",
+   "page": 93,
+   "statement": "profit_and_loss",
+   "label": "Diluted Earning Per Share (Excluding extraordinary income)",
+   "value": -177.06,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-52",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Profit before Tax",
+   "value": -1617.14,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-53",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Finance Cost",
+   "value": 4119.26,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-54",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Provision made & write off",
+   "value": 114.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-55",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Foreign Exchange Fluctuation Expense",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-56",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Depreciation including prior period",
+   "value": 306.26,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-57",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Sub Total B",
+   "value": 4539.52,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-58",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Extraordinary Item",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-59",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Bank Interest Received",
+   "value": 361.02,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-60",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Foreign Exchange Fluctuation Gain",
+   "value": 54.62,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-61",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Interest Others",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-62",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Rental Income",
+   "value": 2.76,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-63",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Interest on Gratuity Received",
+   "value": 18.58,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": false
+  },
+  {
+   "id": "SV-64",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Excess liability write back",
+   "value": 64.78,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": false
+  },
+  {
+   "id": "SV-65",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Taxes Paid",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-66",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Sub Total C",
+   "value": 501.76,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-67",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Operating Profit before working captial changes (A+B+C)",
+   "value": 2420.62,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-68",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "(Increase)/ Decrease in Inventory",
+   "value": -1993.1,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-69",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "(Increase)/ Decrease in Trade Receivables",
+   "value": -9629.89,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-70",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "(Increase)/ Decrease in Short Term Loans & Advances",
+   "value": 38.94,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-71",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "(Increase)/ Decrease in other Current Assets",
+   "value": -6784.2,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-72",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Sub Total E",
+   "value": -18368.25,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-73",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Increase/ (Decrease) in Trade Payables",
+   "value": 10240.69,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-74",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Increase/(decrease) in Short Term Borrowings",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-75",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Increase/ (Decrease) in Long Term Provision",
+   "value": -76.66,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-76",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Increase/ (Decrease) in Short Term Provision",
+   "value": -209.59,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-77",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Increase/ (Decrease) in Other Current Liabilites",
+   "value": -787.41,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-78",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Sub Total F",
+   "value": 9167.03,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-79",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Change in Working Capital (E+F)",
+   "value": -9201.22,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-80",
+   "page": 94,
+   "statement": "cash_flow",
+   "label": "Cash from Operating Activities (D+G)",
+   "value": -6780.6,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-81",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Purchase of Fixed Assets/Capital Work in progress",
+   "value": -164.3,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-82",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Interest on Gratuity Fund",
+   "value": 18.58,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": false
+  },
+  {
+   "id": "SV-83",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Bank Interest",
+   "value": 361.02,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-84",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Interest from Others",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-85",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Grant Received",
+   "value": 526.44,
+   "units": "INR lakh",
+   "confidence": 0.55,
+   "status": "pending",
+   "mapped": false
+  },
+  {
+   "id": "SV-86",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Rental Income (2)",
+   "value": 2.76,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-87",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "(Increase)/Decrease in Long Term Loans & Advances",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-88",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "(Increase)/Decrease in Other Non Current Assets",
+   "value": -46.07,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-89",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Net cash flow from Investing activities",
+   "value": 698.43,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-90",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Increase/(Decrease) in Long Term Borrowings",
+   "value": 12006.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-91",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Increase/(Decrease) in Other Long Term Liabilities",
+   "value": -26.06,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-92",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Increase/(decrease) in Short Term Borrowings",
+   "value": null,
+   "units": "INR lakh",
+   "confidence": 0.0,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-93",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Finance Costs",
+   "value": -4119.26,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-94",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Net cash flow from finacing activities",
+   "value": 7860.68,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-95",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Net Increase/(Decrease) in cash and equivalents",
+   "value": 1778.51,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-96",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Cash and cash equivalents opening balance",
+   "value": 11841.55,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-97",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Cash and cash equivalents closing balance",
+   "value": 13620.06,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-98",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Bank Balances",
+   "value": 13409.45,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-99",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "FDR",
+   "value": 210.61,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-100",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Cash in Hand",
+   "value": 0.0,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  },
+  {
+   "id": "SV-101",
+   "page": 95,
+   "statement": "cash_flow",
+   "label": "Total",
+   "value": 13620.06,
+   "units": "INR lakh",
+   "confidence": 0.99,
+   "status": "pending",
+   "mapped": true
+  }
+ ],
+ "consistency": [
+  {
+   "id": "CC-1",
+   "kind": "subtotal",
+   "statement": "balance_sheet",
+   "pages": [
+    92
+   ],
+   "label": "Total equity and liabilities",
+   "units": "INR lakh",
+   "parts": [
+    "SV-1",
+    "SV-2",
+    "SV-3",
+    "SV-4",
+    "SV-5",
+    "SV-6",
+    "SV-7",
+    "SV-8",
+    "SV-9",
+    "SV-10"
+   ],
+   "expected": 100121.53,
+   "actual": 100121.53,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-2",
+   "kind": "subtotal",
+   "statement": "balance_sheet",
+   "pages": [
+    92
+   ],
+   "label": "Total assets",
+   "units": "INR lakh",
+   "parts": [
+    "SV-12",
+    "SV-13",
+    "SV-14",
+    "SV-15",
+    "SV-16",
+    "SV-17",
+    "SV-18",
+    "SV-19",
+    "SV-20",
+    "SV-21",
+    "SV-22"
+   ],
+   "expected": 53943.21,
+   "actual": 100121.53,
+   "difference": 46178.32,
+   "status": "mismatch"
+  },
+  {
+   "id": "CC-3",
+   "kind": "cross_statement",
+   "statement": "balance_sheet",
+   "pages": [
+    92
+   ],
+   "label": "Total equity and liabilities equals total assets",
+   "units": "INR lakh",
+   "parts": [
+    "SV-23"
+   ],
+   "expected": 100121.53,
+   "actual": 100121.53,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-4",
+   "kind": "subtotal",
+   "statement": "profit_and_loss",
+   "pages": [
+    93
+   ],
+   "label": "Net Sale",
+   "units": "INR lakh",
+   "parts": [
+    "SV-24",
+    "SV-25"
+   ],
+   "expected": 39975.37,
+   "actual": 39975.37,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-5",
+   "kind": "subtotal",
+   "statement": "profit_and_loss",
+   "pages": [
+    93
+   ],
+   "label": "Total Revenue from Operations",
+   "units": "INR lakh",
+   "parts": [
+    "SV-26",
+    "SV-27"
+   ],
+   "expected": 42339.2,
+   "actual": 42339.2,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-6",
+   "kind": "subtotal",
+   "statement": "profit_and_loss",
+   "pages": [
+    93
+   ],
+   "label": "Total Income",
+   "units": "INR lakh",
+   "parts": [
+    "SV-28",
+    "SV-29"
+   ],
+   "expected": 48124.78,
+   "actual": 48124.78,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-7",
+   "kind": "subtotal",
+   "statement": "profit_and_loss",
+   "pages": [
+    93
+   ],
+   "label": "Total Expenditure",
+   "units": "INR lakh",
+   "parts": [
+    "SV-31",
+    "SV-32",
+    "SV-33",
+    "SV-34",
+    "SV-35",
+    "SV-36",
+    "SV-37"
+   ],
+   "expected": 49741.92,
+   "actual": 49741.92,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-8",
+   "kind": "subtotal",
+   "statement": "profit_and_loss",
+   "pages": [
+    93
+   ],
+   "label": "Profit before exceptional extraordinary items",
+   "units": "INR lakh",
+   "parts": [
+    "SV-30",
+    "SV-38"
+   ],
+   "expected": -1617.14,
+   "actual": -1617.14,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-9",
+   "kind": "cross_statement",
+   "statement": "profit_and_loss",
+   "pages": [
+    93,
+    94
+   ],
+   "label": "Profit before tax in the cash flow equals the profit and loss",
+   "units": "INR lakh",
+   "parts": [
+    "SV-52"
+   ],
+   "expected": -1617.14,
+   "actual": -1617.14,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-10",
+   "kind": "subtotal",
+   "statement": "cash_flow",
+   "pages": [
+    94,
+    95
+   ],
+   "label": "Net Increase/(Decrease) in cash and equivalents",
+   "units": "INR lakh",
+   "parts": [
+    "SV-80",
+    "SV-89",
+    "SV-94"
+   ],
+   "expected": 1778.51,
+   "actual": 1778.51,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-11",
+   "kind": "subtotal",
+   "statement": "cash_flow",
+   "pages": [
+    95
+   ],
+   "label": "Cash and cash equivalents closing balance",
+   "units": "INR lakh",
+   "parts": [
+    "SV-96",
+    "SV-95"
+   ],
+   "expected": 13620.06,
+   "actual": 13620.06,
+   "difference": 0.0,
+   "status": "ok"
+  },
+  {
+   "id": "CC-12",
+   "kind": "cross_statement",
+   "statement": "cash_flow",
+   "pages": [
+    92,
+    95
+   ],
+   "label": "Cash at the end of the year in the cash flow equals the balance sheet",
+   "units": "INR lakh",
+   "parts": [
+    "SV-97"
+   ],
+   "expected": 13620.06,
+   "actual": 13620.06,
+   "difference": 0.0,
+   "status": "ok"
+  }
+ ]
+}

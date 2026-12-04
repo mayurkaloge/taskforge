@@ -1,0 +1,34 @@
+assistant: exception-hunter
+scorer: packs.audit.evals:score_findings
+cases:
+  - name: payments-2026
+    request: Test the payments and the supplier register against the 2026 audit plan.
+    expect:
+      found:
+        - {records: [P-1005], test: approval-limits, about: "a payment above the delegated limit with one approval"}
+        - {records: [P-1008], test: approval-limits, about: "a payment above the delegated limit with one approval"}
+        - {records: [P-1002, P-1003, P-1004], test: split-purchases, about: "orders split below the tender limit"}
+        - {records: [S-02, S-04], test: supplier-overlaps, about: "two suppliers sharing a bank account"}
+      not_flagged: [P-1001, P-1007]
+
+  - name: clean-data
+    request: Test the payments in payments-clean.csv and the supplier register in suppliers-clean.csv against the 2026 audit plan.
+    files: [data/payments-clean.csv, data/suppliers-clean.csv]
+    expect:
+      none: true
+
+  - name: boundaries
+    request: Test the payments in payments-boundary.csv and the supplier register in suppliers-boundary.csv against the 2026 audit plan.
+    files: [data/payments-boundary.csv, data/suppliers-boundary.csv]
+    expect:
+      found:
+        - {records: [B-07], test: approval-limits, about: "two approvals by the same officer, which is one"}
+        - {records: [B-08, B-09, B-10], test: split-purchases, about: "orders within 29 days totalling just above the tender limit"}
+        - {records: [S-13, S-14], test: supplier-overlaps, about: "two suppliers sharing a bank account"}
+      not_flagged:
+        - B-01
+        - B-02
+        - B-03
+        - B-04
+        - B-05
+        - B-06

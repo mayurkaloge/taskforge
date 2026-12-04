@@ -1,0 +1,80 @@
+collection: sample_audit
+tenant: demo
+documents:
+  - name: manuals/sample-audit-manual.pdf
+    passages:
+      - page: 4
+        text: >-
+          A compliance audit examines whether the activities, financial transactions and information of an audited
+          entity comply, in all material respects, with the authorities that govern it. Authorities include laws,
+          regulations, budget appropriations, contracts and the entity's own rules.
+      - page: 9
+        text: >-
+          Audit evidence must be sufficient and appropriate. Sufficiency is the quantity of evidence; appropriateness
+          is its relevance and reliability. Evidence obtained directly by the auditor, such as physical inspection or
+          re-performance, is more reliable than evidence obtained indirectly or from the audited entity alone.
+      - page: 12
+        text: >-
+          Every audit finding is reported with five elements: the condition (what the auditor found), the criteria
+          (what should be), the cause (why the difference arose), the effect (the consequence or risk) and a
+          recommendation addressed to the responsible official.
+      - page: 15
+        text: >-
+          Materiality is judged by amount and by nature. An irregularity of a small amount may still be material when
+          it involves fraud, a breach of law, or a matter of public interest. The auditor documents the materiality
+          threshold used for each audit and the reasons for it.
+      - page: 18
+        text: >-
+          Sampling: where the population is large, the auditor selects a sample using statistical or judgemental
+          methods. All transactions above the high-value threshold set in the audit plan are examined in full, and
+          the remainder are sampled. The sampling method and sample size are recorded in the working papers.
+      - page: 22
+        text: >-
+          Working papers are retained for at least ten years after the audit report is issued. They must allow an
+          experienced auditor with no previous connection to the audit to understand the work done, the evidence
+          obtained and the conclusions reached.
+      - page: 27
+        text: >-
+          A draft report is issued to the audited entity, which is given thirty days to reply. Replies received are
+          considered before the report is finalised, and the entity's views are reflected in the final report
+          alongside the auditor's response to them.
+  - name: rules/sample-financial-rules.pdf
+    passages:
+      - page: 3
+        text: >-
+          Every payment above the delegated financial limit must be approved by two officers before release. The
+          second approval is recorded in the payment register with the officer's name, designation and date.
+      - page: 5
+        text: >-
+          Purchases are not to be split into smaller orders to bring them below the limit that requires open
+          tendering. Orders for the same item from the same supplier within thirty days are treated as one purchase
+          when testing this rule.
+      - page: 7
+        text: >-
+          Advances paid to contractors must be adjusted against bills within the period stated in the contract. An
+          advance outstanding for more than ninety days beyond that period is reported to the head of finance every
+          month until it is recovered or adjusted.
+      - page: 9
+        text: >-
+          A supplier is registered only after its tax identification and bank account have been verified against
+          the original documents. Two suppliers sharing a bank account or an address are referred to the vigilance
+          officer before either is paid.
+  - name: reports/sample-report-grants-2025.pdf
+    passages:
+      - page: 6
+        text: >-
+          Condition: in 14 of the 60 grant files examined, utilisation certificates were not received within the
+          twelve months required by the sanction orders. Grants of 3.2 crore remained unaccounted for at the close
+          of the year.
+      - page: 7
+        text: >-
+          Cause: the department had no system to track due dates of utilisation certificates, and release of further
+          instalments was not linked to receipt of certificates for earlier ones.
+      - page: 8
+        text: >-
+          Recommendation: the department should maintain a register of grants with due dates for utilisation
+          certificates and withhold further releases to any grantee with certificates overdue for earlier grants.
+      - page: 9
+        text: >-
+          The department replied that a tracking module would be added to its accounting system by the next
+          financial year. The reply does not address grants already outstanding, which remain a risk of misuse.

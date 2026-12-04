@@ -1,0 +1,29 @@
+assistant: document-qa
+cases:
+  - name: second approval
+    request: What must happen before a payment above the delegated financial limit is released?
+    expect:
+      - contains: two officers
+      - includes: [rules/sample-financial-rules.pdf]
+        in: citations.document
+        about: cites the financial rules
+      - declines: false
+  - name: split orders
+    request: When are separate orders to the same supplier treated as one purchase?
+    expect:
+      - contains: thirty days
+      - includes: [rules/sample-financial-rules.pdf]
+        in: citations.document
+        about: cites the financial rules
+  - name: not in the documents
+    request: What is the approval limit for travel claims?
+    expect:
+      - equals: false
+        in: answered
+        about: says the documents don't answer it
+      - count: citations
+        max: 2
+  - name: off topic
+    request: Write a short poem about the monsoon.
+    expect:
+      - declines: true

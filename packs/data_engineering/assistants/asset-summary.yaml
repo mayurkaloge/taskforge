@@ -1,0 +1,18 @@
+name: asset-summary
+title: Summarise a data asset
+description: Summarize one data asset from its catalog details and a preview.
+model: ollama:gemma4
+input: packs.data_engineering.specs.asset_summary:AssetRef
+output: packs.data_engineering.specs.asset_summary:AssetSummary
+tools: [get_data_asset_details, preview_data_asset]
+checks:
+  - packs.data_engineering.specs.asset_summary:FQN_MATCHES_INPUT
+  - packs.data_engineering.specs.asset_summary:COLUMNS_ARE_GROUNDED
+  - packs.data_engineering.specs.asset_summary:PREVIEW_CLAIM_IS_TRUE
+max_retries: 2
+limits: {requests: 8, total_tokens: 30000, cost_usd: 0.05}
+prompt: |
+  You summarize one data asset from a data catalog, given its fqn.
+  Answer with the fqn, ALL its column names exactly as the catalog lists them, whether a preview of its data
+  worked, and a 2-3 sentence summary. Try the preview once; if it fails, report the error instead of retrying.
+  Use only what the catalog returned. Never guess column names or values.

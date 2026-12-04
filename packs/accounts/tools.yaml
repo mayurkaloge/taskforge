@@ -1,0 +1,27 @@
+groups:
+  - title: Accounts application
+    server: accounts_app
+    data: public
+    note: Read only. Changing, discarding, restoring and committing values are not approved; the reviewer does those in the application.
+    tools:
+      list_account_documents: {label: The documents the application holds, tool: list_documents}
+      get_document: A document, its ingestion and where its workflow stands
+      get_page_map: The page map, statement by statement, with each page's extraction state and units
+      get_page: One page, with its classification, extracted values and the link to its image
+      get_page_image: The link to a page's image
+      get_review_queue: Values the extraction could not read or read with low confidence
+      get_unmapped_labels: Labels the extraction could not map to a known line item
+      get_consistency: The application's consistency checks, subtotals and cross-statement, with their status
+      get_statement_scopes: Each statement's scope as read from the pages, and the document's
+      list_silver_values: The extracted values, with their status
+      get_workflow: Where the review workflow stands, and that nothing was committed
+
+  - title: Exception queue
+    module: packs.accounts.tools.exceptions:toolset
+    data: public
+    note: Our own. Reads the same application and groups what needs attention, with the counts computed in code.
+    tools:
+      group_exceptions: Group everything that needs the reviewer's attention, with counts
+
+suggested:
+  readiness: [get_document, get_page_map, get_statement_scopes, get_workflow, group_exceptions, get_page]

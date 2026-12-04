@@ -1,0 +1,11 @@
+groups:
+  - title: Documents
+    server: knowledge
+    data: documents
+    tools:
+      search_documents: Search the documents (passages with citations)
+      list_collections: List the document collections
+      list_documents: List the documents in a collection
+
+suggested:
+  answer: [search_documents, list_collections]

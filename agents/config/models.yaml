@@ -1,0 +1,19 @@
+gateways:
+  platform:
+    label: Model platform
+    url_env: PLATFORM_LLM_URL
+    key_env: PLATFORM_LLM_KEY
+    lists_models: true
+    price_by_model_name: true
+  gateway:
+    label: AI gateway (cloud models)
+    url_env: LLM_GATEWAY_URL
+    key_env: LLM_GATEWAY_KEY
+    model_env: LLM_GATEWAY_MODEL
+    price_by_model_name: true
+    temperature: null
+  selfhosted:
+    label: Self-hosted models
+    url_env: SELFHOSTED_LLM_URL
+    key_env: SELFHOSTED_LLM_KEY
+    model_env: SELFHOSTED_LLM_MODEL

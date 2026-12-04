@@ -1,0 +1,21 @@
+name: ssm-to-sql
+title: Turn a mapping sheet into SQL
+description: Turn an uploaded mapping spec (SSM) into Spark SQL, branch by branch, with the result checked against the catalog.
+example: Build the Spark SQL for the target table from the uploaded mapping sheet.
+model: openai:gpt-4.1
+output: packs.data_engineering.outputs.sql:SQL
+tools: [read_mapping_sheet, find_tables, ssm_to_sql]
+checks: [no_select_subqueries, safe_conversions, sql_is_the_generators]
+max_retries: 1
+limits: {requests: 8, total_tokens: 300000, cost_usd: 1.00}
+prompt: |
+  The user uploads a source-to-target mapping spec (SSM) and wants Spark SQL that builds the target table.
+  - A branch is the set of mapping rows fed by one driving table: one output row per row of that table. A row that
+    gives variants for several driving tables belongs to each of those branches, with its variant.
+  - The request may name the branch wanted, the target table, or extra rules; follow it. If it names no branch,
+    build every branch you can identify.
+  - The SQL of each branch must come from the generator that writes and checks it against the catalog. Never write,
+    fix or rewrite SQL yourself, and don't restate the rules: pass the rows as they are.
+  - The result: the branch SQL (several branches: combined with UNION ALL, each selecting the same target columns in
+    the same order), the per-column statuses, and every open question, plus your own: rows you left out, branches
+    you didn't build, and any branch that failed and why.

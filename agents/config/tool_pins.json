@@ -1,0 +1,50 @@
+{
+  "accounts_app": {
+    "get_consistency": "f63b818c3e06c65e",
+    "get_document": "245ca31a39be722c",
+    "get_page": "f9b991cfd656fa0b",
+    "get_page_image": "19d540cf4bfde670",
+    "get_page_map": "6cb570d7237e7983",
+    "get_review_queue": "136eab08e2d1ad95",
+    "get_statement_scopes": "0c35f1992737bbee",
+    "get_unmapped_labels": "9931240cbe40a5b4",
+    "get_workflow": "93a017a17883505c",
+    "list_documents": "b932564a7a29f090",
+    "list_silver_values": "e7914511d6d08f7c"
+  },
+  "everything": {
+    "echo": "5b6d218808605e89",
+    "get-sum": "be4f214f600c1524"
+  },
+  "files": {
+    "directory_tree": "86390582c5d87cb4",
+    "get_file_info": "ab0e520a21aa61d0",
+    "list_allowed_directories": "45c6c550f7f70392",
+    "list_directory": "dda0828fac75e123",
+    "read_text_file": "d087420b2628ee5c",
+    "search_files": "a1c8fb96bd671e32"
+  },
+  "knowledge": {
+    "list_collections": "e6a3519add811968",
+    "list_documents": "6de25cd1d8ec9dd0",
+    "search_documents": "187a4ae1eaa938af"
+  },
+  "petstore": {
+    "findPetsByStatus": "30a59da13a6951a4",
+    "getInventory": "bea7efd7aa899789",
+    "getPetById": "3e7d95378a93ae14"
+  },
+  "thinking": {
+    "sequentialthinking": "8a7d1fc48ca8c0c8"
+  },
+  "meridian": {
+    "execute_sql": "0d960387de769c79",
+    "find_join_path": "d5e8f3aca9eae181",
+    "get_data_asset_details": "39c72a4eaef0579d",
+    "get_data_quality_profile": "eb66305126fbdd00",
+    "get_downstream_lineage": "9edd5fd3772e8584",
+    "get_upstream_lineage": "c76f5372e60dd52e",
+    "preview_data_asset": "b6cc576c3a8156b4",
+    "search_data_assets": "1397f74cf8025b07"
+  }
+}

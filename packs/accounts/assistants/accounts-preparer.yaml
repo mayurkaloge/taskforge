@@ -1,0 +1,22 @@
+name: accounts-preparer
+title: Prepare annual accounts for review
+description: Read an annual report the accounts application has ingested, map its statements, list every value and page that needs the reviewer's attention and why, and give a dated readiness checklist. The reviewer corrects, accepts and commits.
+example: "Prepare Zenvale Industries Limited FY 2024-25 accounts for review. Show the pages that need my attention and explain why."
+model: default
+output: packs.accounts.outputs.readiness:READINESS
+tools: [list_account_documents, get_document, get_page_map, get_page, get_page_image, get_review_queue, get_unmapped_labels, get_consistency,
+        get_statement_scopes, list_silver_values, get_workflow, group_exceptions]
+skills: [statement-pages, exception-triage, readiness-checklist]
+max_retries: 2
+limits: {requests: 30, total_tokens: 500000, cost_usd: 0.40}
+prompt: |
+  Prepare the document the request names for review, following the skills: first the document and its page map,
+  then the exception queue turned into findings, then the readiness checklist.
+  1. Find the document the request names among those the application holds, and read it: entity, year, report,
+     pages, and where its workflow stands. Say in open questions if the request and the application disagree.
+  2. Map its statements: one row per statement with its pages, its scope as the application read it (unknown stays
+     unknown) and its extraction state.
+  3. Get the exception queue and report one finding per item, each with its page's link, the value as extracted, why
+     it needs the reviewer and what the reviewer should do in the application.
+  4. Give the checklist with the application's counts, and say in open questions that accepting, editing and
+     committing are the reviewer's, in the application.

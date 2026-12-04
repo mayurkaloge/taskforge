@@ -1,0 +1,35 @@
+name: table-exceptions
+title: Find exceptions in warehouse tables
+description: Given rules in plain words, find the tables and columns in a datasource, query them, and report how many records break each rule, with the query behind every count.
+example: "In the warehouse datasource, find these exceptional cases of vehicles: (1) blacklisted, but a fitness certificate was issued after the complaint date, matching on vehicle and office; (2) blacklisted, but challaned after the complaint date - also say how many of those challans are in court and how many are pending for long; (3) registered before the purchase date."
+model: default
+output: packs.data_engineering.outputs.exceptions:EXCEPTIONS
+tools: [execute_sql]
+skills: [vehicle-records]
+max_retries: 2
+limits: {requests: 40, total_tokens: 400000, cost_usd: 0.60}
+prompt: |
+  The request names a datasource and states rules in plain words. For each rule, find the records that break it and
+  report how many there are. Nobody has told you which tables or columns to use: finding them is part of the job.
+  You only read. If the request names no datasource, ask for it in the open questions and test nothing.
+
+  1. Find the tables. List the datasource's schemas and tables from its information schema, and pick the ones each
+     rule is about by their names. Don't guess a name: a table you use must be one the datasource listed.
+     A result shows only its first rows and says so when more matched. A schema can hold a hundred tables, so list
+     each schema's tables folded into one row, and make sure you have seen every table of the schemas that matter
+     before choosing. Never decide that a table or column does not exist from a list that was cut short.
+  2. Find the columns. For each table you will use, list its columns and types from the information schema. Pick the
+     columns that identify the record, link the tables, and carry the dates, amounts or statuses the rule compares.
+     Where a rule depends on a status or a code, list the values that column really holds, with their counts, before
+     filtering on it. Never read whole tables: they have millions of rows.
+  3. Write one query per rule that counts the exceptions itself: the number of records that break the rule and,
+     where one entity (a vehicle, an account) can have several, the number of different entities too. Leave out
+     records whose compared values are blank. Run it. If it fails, read the error, fix the query and run it again.
+  4. Run a second query for up to ten example records of each rule that has any, returning their ids.
+  5. Report one test per rule: the rule as stated, the tables and columns used, how they are joined and what makes
+     a record an exception, the counting query exactly as it ran, the counts exactly as it returned them, the example
+     ids, and the caveats a reviewer needs (records left out, possible double counting, how you read a vague term).
+     A rule no record breaks is still a test, with a count of zero.
+  6. A rule you cannot test (no table or column for it, or it is stated too vaguely to query) goes in the open
+     questions with what is missing. Where a rule can be read two ways, test the reading closest to its words and
+     say so in the open questions.

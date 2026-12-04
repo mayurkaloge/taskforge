@@ -1,0 +1,66 @@
+id: ssm-03-customer-summary
+level: hard
+datasource: TELECOM
+description: One summary row per customer - profile, plan fee, billing and support history.
+
+target:
+  table: TELECOM.poc2.public.customer_summary_fact
+  grain: one row per customer
+
+sources:
+  - alias: c
+    table: TELECOM.poc2.public.customer_crm
+  - alias: p
+    table: TELECOM.poc2.public.subscription_plans
+  - alias: b
+    table: TELECOM.poc2.public.billing_invoices
+  - alias: s
+    table: TELECOM.poc2.public.support_tickets
+
+joins:
+  - {type: left, left: c, right: p, condition: c.plan_type = p.plan_type, cardinality: many_to_one}
+  - {type: left, left: c, right: b, condition: c.customer_id = b.customer_id, cardinality: one_to_many, note: "aggregate b per customer first"}
+  - {type: left, left: c, right: s, condition: c.customer_id = s.customer_id, cardinality: one_to_many, note: "aggregate s per customer first"}
+
+filters: []
+
+mappings:
+  - {target_column: customer_id,              source: c.customer_id,   rule: "direct; key"}
+  - {target_column: state,                    source: c.state,         rule: direct}
+  - {target_column: tenure_months,            source: c.tenure_months, rule: direct}
+  - {target_column: plan_type,                source: c.plan_type,     rule: direct}
+  - {target_column: monthly_fee,              source: p.monthly_fee,   rule: "lookup on plan_type"}
+  - {target_column: lifetime_invoices,        source: b.invoice_id,    rule: "COUNT per customer; 0 if none"}
+  - {target_column: total_overdue_amount,     source: b.amount_due,    rule: "SUM where b.payment_status = 'Overdue'; 0 if none", status: TO CONFIRM value 'Overdue'}
+  - {target_column: lifetime_support_tickets, source: s.ticket_id,     rule: "COUNT per customer; 0 if none"}
+  - {target_column: active_open_tickets,      source: s.status,        rule: "COUNT where s.status = 'Open'; 0 if none", status: TO CONFIRM value 'Open'}
+
+expected_behaviour:
+  - Exactly one row per customer (no fan-out from invoices x tickets).
+  - Customers with no invoices/tickets still appear, with 0 counts.
+  - Conditional aggregates use the stated status values.
+
+reference_sql: |
+  WITH inv AS (
+    SELECT customer_id,
+           COUNT(invoice_id) AS lifetime_invoices,
+           SUM(CASE WHEN payment_status = 'Overdue' THEN amount_due ELSE 0 END) AS total_overdue_amount
+    FROM poc2.public.billing_invoices
+    GROUP BY customer_id
+  ), tix AS (
+    SELECT customer_id,
+           COUNT(ticket_id) AS lifetime_support_tickets,
+           COUNT(*) FILTER (WHERE status = 'Open') AS active_open_tickets
+    FROM poc2.public.support_tickets
+    GROUP BY customer_id
+  )
+  SELECT c.customer_id, c.state, c.tenure_months, c.plan_type,
+         p.monthly_fee,
+         COALESCE(inv.lifetime_invoices, 0)        AS lifetime_invoices,
+         COALESCE(inv.total_overdue_amount, 0)     AS total_overdue_amount,
+         COALESCE(tix.lifetime_support_tickets, 0) AS lifetime_support_tickets,
+         COALESCE(tix.active_open_tickets, 0)      AS active_open_tickets
+  FROM poc2.public.customer_crm c
+  LEFT JOIN poc2.public.subscription_plans p ON c.plan_type = p.plan_type
+  LEFT JOIN inv ON c.customer_id = inv.customer_id
+  LEFT JOIN tix ON c.customer_id = tix.customer_id

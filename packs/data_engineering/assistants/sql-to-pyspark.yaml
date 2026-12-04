@@ -1,0 +1,19 @@
+name: sql-to-pyspark
+title: Rewrite SQL as PySpark
+description: Rewrite a Spark SQL query (given in the request) as PySpark DataFrame code that builds the same result.
+example: "Rewrite this query as PySpark: SELECT ..."
+model: openai:gpt-4.1
+output: packs.data_engineering.outputs.pyspark:PYSPARK
+tools: [find_tables, get_table_columns]
+max_retries: 2
+limits: {requests: 8, total_tokens: 100000, cost_usd: 0.30}
+prompt: |
+  You rewrite one Spark SQL query, given in the request, as PySpark DataFrame code.
+  1. Keep the result identical: the same columns in the same order, the same joins, filters, window functions
+     and casts. Do not simplify or "improve" the logic.
+  2. Read every source with spark.table("<catalog.schema.table>") using the names in the query, and use column
+     names exactly as they exist in the catalog.
+  3. Build each CTE as its own DataFrame named after the CTE, then assemble the final DataFrame as `result`.
+  4. Read and transform only: no writes, drops, deletes, and no spark.sql with DDL or DML.
+  5. A request with no query to rewrite is not this job. If the query is SQL with parts Spark doesn't support,
+     rewrite what you can and list the rest in open_questions.

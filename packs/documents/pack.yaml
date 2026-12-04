@@ -1,0 +1,7 @@
+name: documents
+label: Documents
+version: "1.0"
+description: >
+  Answers from an organisation's own indexed documents (policies, manuals, reports), every claim citing the passage
+  it comes from, through the Knowledge API.
+certify: {pass_rate: 1.0}

@@ -1,0 +1,24 @@
+groups:
+  - title: Thinking
+    server: thinking
+    data: public
+    tools:
+      sequentialthinking: Think step by step, revising earlier steps
+
+  - title: Test tools
+    server: everything
+    data: public
+    note: The MCP reference test server, for checking the plumbing. Not approved - get-env, which returns the
+      environment it runs in.
+    tools:
+      echo: Echo a message back
+      get-sum: Add two numbers
+
+  - title: Petstore demo API
+    server: petstore
+    data: public
+    note: Imported from its OpenAPI description. Only the GET operations are approved.
+    tools:
+      findPetsByStatus: Find pets by status
+      getPetById: A pet by its id
+      getInventory: Stock by status

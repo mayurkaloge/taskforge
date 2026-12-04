@@ -1,0 +1,88 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Accounts application (stand-in)",
+    "version": "0.1",
+    "description": "The accounts application's routes over an ingested annual report: page classification, extracted values, the review queue, unmapped labels, consistency checks, statement scopes and the review workflow. The stand-in serves invented documents; the real application serves the same routes."
+  },
+  "servers": [{"url": "http://127.0.0.1:8200"}],
+  "components": {
+    "parameters": {
+      "document_id": {"name": "document_id", "in": "path", "required": true, "schema": {"type": "string"}, "description": "The document's id, as list_documents gives it (e.g. DGU-AR-2025)"},
+      "page": {"name": "page", "in": "path", "required": true, "schema": {"type": "integer"}, "description": "A page number, from 1"}
+    }
+  },
+  "paths": {
+    "/api/documents": {
+      "get": {"operationId": "list_documents", "summary": "The documents the application holds, with entity, financial year, report title and page count."}
+    },
+    "/api/documents/{document_id}": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "get": {"operationId": "get_document", "summary": "A document: entity, financial year, report, pages, its ingestion (OCR) state and where its review workflow stands (accepted and pending values, nothing committed)."}
+    },
+    "/api/documents/{document_id}/page-map": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "get": {"operationId": "get_page_map", "summary": "The page map: each classified statement with its page range, its scope as read from its pages (standalone, consolidated, subsidiary or unknown), how many values were read, missing or below the confidence threshold, and every page's units and extraction state; plus the other page groups (reports, annexures, unclassified)."}
+    },
+    "/api/documents/{document_id}/pages/{page}": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}, {"$ref": "#/components/parameters/page"}],
+      "get": {"operationId": "get_page", "summary": "One page: its classification, statement, scope, units, extraction state, the values extracted from it, and the link to its image."}
+    },
+    "/api/documents/{document_id}/pages/{page}/image": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}, {"$ref": "#/components/parameters/page"}],
+      "get": {"operationId": "get_page_image", "summary": "The link to a page's image, for the reviewer to open."}
+    },
+    "/api/documents/{document_id}/review-queue": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "get": {"operationId": "get_review_queue", "summary": "The review queue: values the extraction could not read (reason missing) or read below the confidence threshold (reason low_confidence), each with its id, page, label, value and confidence."}
+    },
+    "/api/documents/{document_id}/unmapped-labels": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "get": {"operationId": "get_unmapped_labels", "summary": "Labels the extraction could not map to a known line item, each with its id, page, label, value and a suggested mapping when there is one."}
+    },
+    "/api/documents/{document_id}/consistency": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "get": {"operationId": "get_consistency", "summary": "The application's consistency checks: subtotals against their parts and cross-statement agreements, each with its id, pages, expected and actual figures, the difference and its status (ok, mismatch, not_checked)."}
+    },
+    "/api/documents/{document_id}/statement-scopes": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "get": {"operationId": "get_statement_scopes", "summary": "Each statement's scope as read from its pages (standalone, consolidated, subsidiary or unknown), with the basis and confidence, and the document's scope: unknown when any primary statement's scope could not be read."}
+    },
+    "/api/documents/{document_id}/silver-values": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "get": {
+        "operationId": "list_silver_values",
+        "summary": "The extracted values (silver values), each with its id, page, statement, label, value, units, confidence and status (accepted, pending, discarded). Filter by statement, page or status.",
+        "parameters": [
+          {"name": "statement", "in": "query", "schema": {"type": "string"}, "description": "Only this statement, e.g. balance_sheet"},
+          {"name": "page", "in": "query", "schema": {"type": "integer"}, "description": "Only this page"},
+          {"name": "status", "in": "query", "schema": {"type": "string", "enum": ["accepted", "pending", "discarded"]}, "description": "Only values with this status"}
+        ]
+      }
+    },
+    "/api/documents/{document_id}/workflow": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "get": {"operationId": "get_workflow", "summary": "Where the review workflow stands: its state, how many values are accepted, pending and discarded, and whether the document was committed (committed is decided by the reviewer, in the application)."}
+    },
+    "/api/documents/{document_id}/silver-values/{value_id}": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}, {"name": "value_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+      "patch": {
+        "operationId": "update_silver_value",
+        "summary": "Change an extracted value or accept it. The reviewer's action, in the application.",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"value": {"type": "number"}, "status": {"type": "string"}}}}}}
+      }
+    },
+    "/api/documents/{document_id}/silver-values/{value_id}/discard": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}, {"name": "value_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+      "post": {"operationId": "discard_silver_value", "summary": "Discard an extracted value. The reviewer's action, in the application."}
+    },
+    "/api/documents/{document_id}/silver-values/{value_id}/restore": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}, {"name": "value_id", "in": "path", "required": true, "schema": {"type": "string"}}],
+      "post": {"operationId": "restore_silver_value", "summary": "Restore a discarded value. The reviewer's action, in the application."}
+    },
+    "/api/documents/{document_id}/commit": {
+      "parameters": [{"$ref": "#/components/parameters/document_id"}],
+      "post": {"operationId": "commit_document", "summary": "Commit the document through the workflow. The reviewer's decision, in the application."}
+    }
+  }
+}

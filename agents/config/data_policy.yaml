@@ -1,0 +1,36 @@
+enforce: false
+
+classes:
+  metadata: Names, types and descriptions of tables and columns; tags, lineage and join paths. No values.
+  rules: Rules and specifications people wrote (e.g. the rows of an uploaded sheet of rules). No data values.
+  profile: Statistics computed from data (row counts, null rates, minimum and maximum, frequent values).
+  rows: Data values, even a few masked rows.
+  documents: Text of the organisation's documents, as retrieval returns it.
+  public: Data that is not the organisation's (public APIs, demo services, reasoning notes the model wrote itself).
+
+providers:
+  openai:
+    receives: [metadata, rules, public]
+    note: Approved for mapping rules and schema metadata only (and public data).
+  anthropic:
+    receives: [metadata, rules, rows, public]
+    note: Claude models through the Claude API (ANTHROPIC_API_KEY). As OpenAI, plus rows since 2026-11-13 (approved by
+      its administrator), so that table-exceptions can read what its warehouse queries return.
+  platform:
+    receives: [metadata, rules, rows, public]
+    note: Models the Model platform offers (models.yaml), some hosted and some third-party behind one address. As
+      OpenAI, plus rows since 2026-11-13 (approved by its administrator), so that table-exceptions can read what its
+      warehouse queries return.
+  gateway:
+    receives: [metadata, rules, public]
+    note: Cloud models through the LLM gateway (models.yaml). Same as OpenAI until decided otherwise (2026-10-28).
+  selfhosted:
+    receives: [metadata, rules, public]
+    note: Our self-hosted models (models.yaml), behind an internal load balancer on plain http. Metadata and rules for
+      now (2026-10-28).
+  ollama:
+    receives: [metadata, rules, profile, rows, documents, public]
+    note: Our own model server on the internal network; nothing leaves it.
+  test:
+    receives: [metadata, rules, profile, rows, documents, public]
+    note: The offline fake model used for trying things out; nothing is sent anywhere.

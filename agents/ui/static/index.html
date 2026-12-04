@@ -1,0 +1,1581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Studio</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/brand/favicon-64.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#1e293b;--side:#0a0e1a;--ink:#e2e8f0;--muted:#94a3b8;--faint:#64748b;--line:#334155;--line-soft:#263449;
+  --code:#0f172a;--accent:#7c3aed;--accent-hover:#6d28d9;--accent-ink:#fff;--accent-bg:#2e1065;--link:#a78bfa;--btn:#334155;--btn-hover:#475569;
+  --ok:#6ee7b7;--ok-bg:#064e3b;--warn:#fcd34d;--warn-bg:#78350f;--bad:#fca5a5;--bad-bg:#7f1d1d;--sub:#93c5fd;--sub-bg:#1e3a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+code,pre,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+pre{background:var(--code);padding:10px 12px;border-radius:8px;white-space:pre-wrap;word-break:break-word;margin:6px 0;max-height:520px;overflow:auto}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--code);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+input:disabled,textarea:disabled,select:disabled{color:var(--muted);opacity:.8}
+a{color:var(--link);text-decoration:none}
+.btn{border:0;background:var(--btn);color:#fff;padding:8px 16px;border-radius:6px;white-space:nowrap;display:inline-block}
+.btn:hover{background:var(--btn-hover)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.small{padding:4px 10px;font-size:12.5px}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:4px;background:var(--btn);color:#cbd5e1;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.info{background:var(--sub-bg);color:var(--sub)}
+
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;flex:none;background:var(--side);border-right:1px solid var(--panel);padding:16px 0;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:10px;padding:0 16px 16px;color:var(--ink)}
+.logo img{width:36px;height:36px;display:block;flex:none;border-radius:6px;background:#fff}
+.logo .wordmark{display:flex;flex-direction:column;line-height:1.2}
+.logo .wordmark strong{font-size:13px;font-weight:700;letter-spacing:.08em}
+.logo .wordmark em{font-style:normal;font-size:9px;font-weight:600;letter-spacing:.04em;color:#7c8aa3}
+.nav-group{padding:14px 16px 4px;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+.nav-item{display:block;padding:8px 16px;color:#cbd5e1}
+.nav-item:hover,.nav-item.on{background:var(--panel);color:#fff}
+.side-foot{margin-top:auto;padding:12px 16px 0;border-top:1px solid var(--panel);display:flex;flex-direction:column;gap:8px;font-size:13px}
+.side-foot .btn{width:100%}
+main{flex:1;min-width:0;padding:24px 28px;max-width:1280px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 8px}
+h3{font-size:13.5px;margin:14px 0 6px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+.card{background:var(--panel);border-radius:8px;padding:16px;margin-bottom:16px}
+.card.inset{background:var(--code);margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:12.5px;margin:2px 0 8px}
+label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 2px}
+.back{display:inline-block;margin-bottom:10px;font-size:13px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.head h1{margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.head .lead{margin:4px 0 0}
+.meta{color:var(--muted);font-size:12.5px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.note{background:var(--accent-bg);border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
+.status{font-size:12.5px}.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}.status.warn{color:var(--warn)}
+details>summary{cursor:pointer}
+details.more>summary{color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:4px 0 16px;flex-wrap:wrap}
+.tabs button,.tabs a{border:0;background:none;color:var(--muted);padding:7px 12px;border-bottom:2px solid transparent;font-size:13.5px}
+.tabs .on{color:var(--ink);border-color:var(--accent);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.seg{display:inline-flex;background:var(--code);border-radius:7px;padding:3px;gap:2px}
+.seg button{border:0;background:none;color:var(--muted);padding:4px 12px;border-radius:5px;font-size:12.5px}
+.seg button.on{background:var(--panel);color:#fff;font-weight:600}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:10px 14px;border-radius:10px;max-width:520px;font-size:13px;display:none;white-space:pre-wrap;z-index:20}
+.toast.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.acard{background:var(--panel);border:1px solid var(--panel);border-radius:10px;padding:16px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:6px;min-height:150px}
+.acard:hover{border-color:var(--accent)}
+.acard .k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--link);font-weight:600}
+.acard b{font-size:15.5px}
+.acard .d{color:var(--muted);font-size:13px;flex:1}
+.acard .f{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--faint)}
+.wait{color:var(--warn);font-weight:600}
+h2.section{margin:26px 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+.rows{background:var(--panel);border-radius:8px;overflow:hidden}
+.r{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line-soft);color:var(--ink)}
+.r:last-child{border-bottom:0}a.r:hover{background:#243049}
+.r b{font-weight:600}
+.cfg{display:grid;grid-template-columns:230px minmax(0,1fr);gap:10px 28px;padding:18px 0;border-bottom:1px solid var(--line-soft)}
+.cfg>div:first-child h3{margin:0;font-size:14px}.cfg>div:first-child p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.cfg label.f:first-child{margin-top:0}
+.item{border:1px solid var(--line-soft);border-radius:8px;padding:9px 12px;margin-bottom:8px}
+.x{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;padding:0 4px}.x:hover{color:var(--bad)}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line-soft)}
+.opt:first-of-type{border-top:0}.opt input{width:auto;margin-top:4px}.opt .t{font-weight:600}.opt .d{color:var(--muted);font-size:12.5px}
+.opt.off{opacity:.55}
+main.loading{opacity:.55;pointer-events:none;transition:opacity .15s .2s}
+.facts dd,.fitem .t,.opt .t,.opt .d,.acard b,.acard .d,h1,h2,.item b,.r b{overflow-wrap:anywhere}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;justify-content:flex-end;gap:10px;align-items:center;border-top:1px solid var(--line)}
+.review{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}
+.flist{display:flex;flex-direction:column;gap:6px}
+.fitem{background:var(--panel);border:1px solid var(--panel);border-radius:8px;padding:10px 12px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.fitem.on{border-color:var(--accent)}.fitem .t{font-weight:600;font-size:13.5px}.fitem .s{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sumbar{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border-radius:8px;padding:12px 14px;margin-bottom:12px;flex-wrap:wrap}
+.progress{height:6px;background:var(--code);border-radius:3px;overflow:hidden;margin-top:6px;width:220px}.progress i{display:block;height:100%;background:var(--ok)}
+.facts{display:grid;grid-template-columns:140px 1fr;gap:8px 14px;margin:10px 0}
+.facts dt{color:var(--muted);font-size:13px}.facts dd{margin:0}
+blockquote{margin:6px 0 0;padding:6px 12px;border-left:3px solid var(--sub);background:var(--code);font-style:italic}
+.callout{font-size:12.5px;border-radius:6px;padding:6px 10px;margin:8px 0 0;background:var(--sub-bg);color:var(--sub)}
+.tl{display:flex;flex-direction:column;gap:8px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);color:var(--ink)}
+.cited p{margin:0 0 10px;line-height:1.6}.cite{font-weight:700;text-decoration:none;color:var(--sub);font-size:12px;vertical-align:super}
+.source{padding:10px 0;border-top:1px solid var(--line)}.source:first-of-type{border-top:0}.source:target{background:var(--sub-bg)}
+.timeline{display:flex;flex-direction:column;gap:6px}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.ev.d2{margin-left:26px;border-left:3px solid var(--sub)}.ev.d3{margin-left:52px;border-left:3px solid var(--sub)}
+.ev .r2{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.ev .w{display:flex;gap:8px;align-items:center;min-width:0}
+.ev .icon{width:18px;text-align:center;flex:none}
+.ev .args{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);margin-top:3px;word-break:break-word}
+.ev details summary{color:var(--muted);font-size:12px;margin-top:4px}
+.ev.ok{border-color:var(--ok)}.ev.bad{border-color:var(--bad);background:var(--bad-bg)}.ev.warn{border-color:var(--warn);background:var(--warn-bg)}
+.ev ul{margin:4px 0 0;padding-left:18px}.ev li{font-size:12.5px;margin:2px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border-radius:8px;padding:12px 14px}.kpi h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.modal{position:fixed;inset:0;background:rgba(2,6,23,.65);display:grid;place-items:center;z-index:15;padding:16px}
+.modal .card{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;margin:0}
+.radio{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px;margin-top:8px;cursor:pointer}
+.radio.on{border-color:var(--accent);background:var(--accent-bg)}.radio input{width:auto;margin-top:3px}
+.radio b{display:block;font-size:13.5px}.radio span{color:var(--muted);font-size:12.5px}
+
+.print-head{display:none}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--ink:#000;--muted:#444;--code:#f4f4f4;--line:#ccc;--line-soft:#ddd;--ok:#065f46;--ok-bg:#d1fae5;--warn:#92400e;--warn-bg:#fef3c7;--bad:#991b1b;--bad-bg:#fee2e2;--sub:#1e3a8a;--sub-bg:#dbeafe}
+  body{background:#fff;color:#000;font-size:12px}
+  .sidebar,.tabs,.back,.sumbar,.btn,button,.row .x,#toast,.toast,.no-print,.hint{display:none!important}
+  .app{display:block}main{padding:0;max-width:none}
+  .card,.cfg{box-shadow:none;border:1px solid #ccc;break-inside:avoid-page;background:#fff}
+  pre{max-height:none;overflow:visible;border:1px solid #ddd}
+  details>*{display:block!important}.review{display:block}
+  a{color:#000;text-decoration:none}
+  .print-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px}
+  .print-head img{width:56px;height:56px}.print-head b{display:block;font-size:15px}.print-head span{font-size:11px;color:#444}
+}
+@media (max-width:1000px){.review{grid-template-columns:1fr}.cfg{grid-template-columns:1fr}}
+@media (max-width:800px){.app{flex-direction:column}.sidebar{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:8px 12px;border-right:0;border-bottom:1px solid var(--panel)}
+  .logo{padding:0 12px 0 0}.nav-group{display:none}.navs{display:flex;flex-wrap:wrap}.nav-item{padding:6px 10px;border-radius:6px}
+  .side-foot{width:100%;margin:6px 0 0;padding:6px 0 0}}
+@media (max-width:640px){main{padding:16px}.facts,.grid2{grid-template-columns:1fr}table{display:block;overflow-x:auto;max-width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <a class="logo" href="#agents" title="Agents" id="logo"></a>
+  <nav class="navs" id="nav"></nav>
+  <div class="side-foot" id="me"></div>
+</aside>
+<main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div id="dialog"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let PARTS = null, AGENTS = [], ME = null, source = null, timer = null;
+let ROUTE = 0, DIRTY = false, HERE = location.hash, SKIP = false;
+const STALE = "moved on";
+
+async function api(path, opts = {}) {
+  const at = ROUTE;
+  const r = await fetch(path, opts);
+  if (r.status === 401) { location.href = "/auth/login"; throw new Error("signed out"); }
+  const body = await r.json().catch(() => ({}));
+  if (at !== ROUTE && !opts.method) throw new Error(STALE);
+  if (!r.ok) throw new Error(body.error || `Something went wrong (${r.status})`);
+  return body;
+}
+const post = (path, data) => api(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+function toast(msg, bad = true) { if (msg === STALE) return; const t = $("#toast"); if (msg === null) { t.style.display = "none"; return; } t.textContent = msg; t.className = "toast" + (bad ? " bad" : ""); t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", bad ? 8000 : 3500); }
+const done = msg => toast(msg, false);
+
+const BRAND = /*BRAND*/{};
+(() => { const l = document.getElementById("logo"); if (!l) return;
+  l.innerHTML = (BRAND.mark ? `<img src="${BRAND.mark.replace(/"/g, "&quot;")}" alt="">` : "") + `<span class="wordmark">`
+    + (BRAND.short ? `<strong></strong>` : "") + `<em></em></span>`;
+  if (BRAND.short) l.querySelector("strong").textContent = BRAND.short;
+  l.querySelector("em").textContent = (BRAND.product || "Agent Studio").toUpperCase(); })();
+const ROLES = ["user", "builder", "admin"];
+const can = role => !!ME && ROLES.indexOf(ME.user.role) >= ROLES.indexOf(role);
+const owns = pack => (ME.user.permissions || []).includes("packs") || (ME.user.packs || []).includes(pack);
+const may = p => !p || (p === "packs" ? (ME.user.permissions || []).includes("packs") || (ME.user.packs || []).length > 0 : p === "tools" ? (ME.user.permissions || []).includes("tools") : can(p));
+const NAV = [["agents", "Agents", null], ["mywork", "My work", null], ["packs", "Packs", "packs"], ["tools", "Tools", "tools"],
+  ["people", "People and roles", "admin"], ["policy", "Data policy", "admin"], ["system", "System", "admin"]];
+function renderNav(section) {
+  const items = NAV.filter(([, , p]) => may(p));
+  $("#nav").innerHTML = items.length < 2 ? "" : items.map(([s, label, p], i) => (p === "admin" && items[i - 1]?.[2] !== "admin" ? `<div class="nav-group">Admin</div>` : "")
+    + `<a class="nav-item ${s === section ? "on" : ""}" href="#${s}">${esc(label)}</a>`).join("");
+}
+const whatTheyDo = u => [u.role === "admin" ? "admin" : u.role === "builder" ? "builds agents" : "uses agents",
+  ...(u.role !== "admin" && (u.permissions || []).includes("tools") ? ["manages tools"] : []),
+  ...((u.permissions || []).includes("packs") ? ["changes every pack"] : []),
+  ...(u.role !== "admin" && (u.packs || []).length ? [`owns ${u.packs.map(packLabel).join(", ")}`] : [])].join(" · ");
+function showMe() {
+  const u = ME.user;
+  $("#me").innerHTML = ME.mode === "dev"
+    ? `<select id="as" title="Dev mode: no sign-in. Choose who to act as (agents/config/users.yaml)">${ME.dev_users.map(d => `<option value="${esc(d.id)}" ${d.id === u.id ? "selected" : ""}>${esc(d.name)}</option>`).join("")}</select>
+       <span class="meta">${esc(whatTheyDo(u))} · dev mode, no sign-in</span>`
+    : `<div><b>${esc(u.name)}</b><div class="meta">${esc(whatTheyDo(u))}</div></div><button class="btn small" id="signout">Sign out</button>`;
+  if ($("#as")) $("#as").onchange = async e => { await post("/api/auth/dev", {user: e.target.value}); location.hash = "agents"; location.reload(); };
+  if ($("#signout")) $("#signout").onclick = async () => { const r = await post("/api/auth/logout", {}); location.href = r.redirect || "/"; };
+}
+async function load() {
+  [PARTS, AGENTS, ME] = await Promise.all([api("/api/parts"), api("/api/agents"), api("/api/me")]);
+  showMe();
+}
+
+const allTools = () => PARTS.tool_groups.flatMap(g => g.tools);
+const toolInfo = name => allTools().find(t => t.name === name);
+const typeInfo = name => PARTS.types.find(t => t.name === name || t.path === name);
+const packLabel = name => PARTS?.packs.find(p => p.name === name)?.label || name;
+const fromServer = x => !!x.server;
+const mayReceive = m => PARTS.data_policy.providers[String(m === "default" ? PARTS.default_model : m).split(":")[0]]?.receives;
+const modelsProblem = () => Object.values(PARTS.models_problems || {}).length ? `<p class="small" style="color:var(--warn);margin-top:6px">Couldn't get the platform's models (${esc(Object.values(PARTS.models_problems).join(", "))}), so this list may be out of date.</p>` : "";
+const modelOk = (m, data) => { if (!PARTS.data_policy.enforce) return true; const r = mayReceive(m); return !!r && (data || []).every(k => r.includes(k)); };
+const modelNote = m => m === "test" ? "offline rehearsal: made-up answers, no cost" : String(m).startsWith("ollama:") ? "our own model server: no cost" : String(m).startsWith("selfhosted:") ? "self-hosted model" : "paid: checked for free first";
+const money = c => c == null ? "n/a" : `$${Number(c).toFixed(4)}`;
+const plural = n => /(s|ch|sh|x)$/.test(n) ? `${n}es` : `${n}s`;
+const count = (n, word) => `${n} ${n === 1 ? word : plural(word)}`;
+const when = t => new Date(t * 1000).toLocaleString([], {month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"});
+const titleOf = a => a.title || a.name.replace(/-/g, " ").replace(/^./, c => c.toUpperCase());
+const isKnowledge = t => t?.server === "knowledge";
+const WORK = {running: ["info", "Working"], "to review": ["warn", "Waiting for you"], accepted: ["ok", "Signed off"], "needs work": ["bad", "Needs attention"],
+  declined: ["", "Not its job"], empty: ["", "Not started"]};
+const workPill = j => { const [c, l] = WORK[j.state] || ["", j.state];
+  return `<span class="pill ${c}">${esc(j.state === "to review" && j.mine === false ? `Waiting for ${j.by || "its owner"}` : l)}</span>`; };
+const STATUS = {queued: ["warn", "waiting"], running: ["info", "running"], ok: ["ok", "done"], partial: ["warn", "partly done"],
+  declined: ["", "declined"], failed: ["bad", "failed"], interrupted: ["bad", "interrupted"]};
+const runPill = r => { const [c, l] = r.running ? STATUS.running : STATUS[r.status] || ["bad", r.status]; return `<span class="pill ${c}">${esc(l)}</span>`; };
+const TRUST = {certified: "ok", failing: "bad", changed: "warn", not_evaluated: "warn", experimental: ""};
+const trustPill = a => a.trust ? `<span class="pill ${TRUST[a.trust.status] || ""}" title="${esc(trustWhy(a.trust))}">${esc(a.trust.label)}</span>` : "";
+function trustWhy(t) {
+  return {certified: `Its current version passed ${t.last?.cases_passed}/${t.last?.cases} test cases`,
+          failing: `Its current version passed ${t.last?.cases_passed}/${t.last?.cases} test cases, below the ${Math.round(t.pass_rate * 100)}% needed`,
+          changed: "It or its test cases changed since it was last evaluated", not_evaluated: "It has test cases but was never evaluated on them",
+          experimental: "No test cases: nobody has said yet what a correct result is"}[t.status] || "";
+}
+function dialog(html, wire) {
+  $("#dialog").innerHTML = `<div class="modal" id="modal"><div class="card" role="dialog" aria-modal="true">${html}</div></div>`;
+  const close = () => { $("#dialog").innerHTML = ""; };
+  $("#modal").onclick = e => { if (e.target.id === "modal") close(); };
+  $$("[data-close]", $("#modal")).forEach(b => b.onclick = close);
+  wire?.(close);
+  $("#modal input, #modal textarea")?.focus();
+}
+const mine = j => j.created_by === ME.user.id;
+async function myJobs() { return (await api("/api/jobs")).filter(j => j.kind !== "evaluation"); }
+
+async function pageAgents() {
+  const build = can("builder"), jobs = await myJobs().catch(() => []);
+  const waiting = a => jobs.filter(j => j.agent === a.name && j.state === "to review" && mine(j)).length;
+  const first = list => [...list].sort((x, y) => (waiting(y) > 0) - (waiting(x) > 0));
+  const runnable = AGENTS.filter(a => a.takes_request && !a.error), other = AGENTS.filter(a => !runnable.includes(a));
+  const fromPacks = first(runnable.filter(a => a.pack)), madeHere = first(runnable.filter(a => !a.pack));
+  const total = jobs.filter(j => j.state === "to review" && mine(j)).length;
+  const last = a => jobs.find(j => j.agent === a.name && mine(j));
+  const copied = a => a.copy_of ? titleOf(AGENTS.find(x => x.name === a.copy_of) || {name: a.copy_of}) : null;
+  const card = a => `<a class="acard" href="#agent/${esc(a.name)}"><span class="k">${esc(a.pack ? packLabel(a.pack) : a.made_by ? `Made by ${a.made_by}` : "Made here")}</span><b>${esc(titleOf(a))}</b>
+      <span class="d">${a.copy_of ? `<i>Copy of ${esc(copied(a))}.</i> ` : ""}${esc((a.raw.description || "").replace(/ \(copy of [^)]*\)$/, ""))}</span>
+      <span class="f">${waiting(a) ? `<span class="wait">● ${waiting(a)} waiting for you</span>` : `<span>${last(a) ? `last used ${when(last(a).updated_at)}` : ""}</span>`}
+        <span>${a.error ? `<span class="pill bad">doesn't load</span>` : build ? trustPill(a) : ""}${build && !a.pack && !a.error && !a.for_everyone ? ` <span class="pill" title="People who only use agents see it once it passes its test cases, or an admin makes it ready for everyone">builders only</span>` : ""}</span></span></a>`;
+  const section = (title, hint, list) => list.length ? `<h2 class="section">${title}</h2>${hint ? `<p class="hint" style="margin-top:-6px">${hint}</p>` : ""}<div class="cards">${list.map(card).join("")}</div>` : "";
+  $("#main").innerHTML = `<div class="head"><div><h1>Agents</h1><p class="lead">${build ? "Use an agent, or open one to change how it works." : "Pick what you want to do."}</p></div>
+      ${build ? `<a class="btn primary" href="#new">+ New agent</a>` : ""}</div>
+    ${total ? `<a class="note" href="#mywork" style="display:block;text-decoration:none"><span class="wait">● ${count(total, "result")} waiting for you to review.</span> Open My work →</a>` : ""}
+    ${runnable.length ? section("From packs", build ? "Kept by each pack's owners. To change one, make your own copy." : "", fromPacks)
+      + section("Made here", build ? "Made in this Studio. Marked “builders only” until it passes its test cases or an admin makes it ready for everyone." : "", madeHere)
+      : `<div class="card muted">There is no agent you can use yet.</div>`}
+    ${build && other.length ? section("Used by other agents, or not loading", "", other) : ""}`;
+}
+
+async function pageMyWork() {
+  const jobs = (await myJobs()).filter(mine);
+  const agentTitle = n => titleOf(AGENTS.find(x => x.name === n) || {name: n});
+  const row = j => `<a class="r" href="#work/${esc(j.id)}"><div><b>${esc(j.title)}</b>
+      <div class="meta">${esc(agentTitle(j.agent))} · ${count(j.run_count, "attempt")}${j.part_count ? ` · ${j.parts_accepted} of ${j.part_count} ${esc(plural(j.part_name))} accepted` : ""}</div></div>
+      <div style="text-align:right">${workPill(j)}<div class="meta">${when(j.updated_at)}</div></div></a>`;
+  const GROUPS = [["to review", "Waiting for your review", "Decide each finding, then sign off."], ["needs work", "Needs attention", "It failed or stopped: open it to see why, then try again."],
+    ["running", "Working on it", "It carries on by itself; you can leave this page."], ["accepted", "Signed off", ""], ["declined", "Not its job", "The agent said the request isn't something it does."],
+    ["empty", "Not started", ""]];
+  const known = new Set(GROUPS.map(g => g[0]));
+  const groups = [...GROUPS, ["", "Other", ""]].map(([state, title, hint]) => [title, hint, jobs.filter(j => state ? j.state === state : !known.has(j.state))]).filter(g => g[2].length);
+  $("#main").innerHTML = `<div class="head"><div><h1>My work</h1><p class="lead">Everything you started, by where it stands.</p></div></div>
+    ${groups.length ? groups.map(([title, hint, list]) => `<h2 class="section">${title} <span class="pill">${list.length}</span></h2>${hint ? `<p class="hint" style="margin-top:-6px">${hint}</p>` : ""}<div class="rows">${list.map(row).join("")}</div>`).join("")
+      : `<div class="card muted">Nothing yet. Pick an agent on the <a href="#agents">Agents</a> page and start.</div>`}`;
+}
+
+async function pageAgent(name, tab) {
+  const a = AGENTS.find(x => x.name === name);
+  if (!a) return go("agents");
+  const build = can("builder");
+  const jobs = (await myJobs()).filter(j => j.agent === name && (mine(j) || can("admin")));
+  const usable = !a.error && (a.takes_request || build);
+  const fp = a.trust?.fingerprint;
+  $("#main").innerHTML = `<a class="back" href="#agents">← Agents</a>
+    <div class="head"><div><h1>${esc(titleOf(a))} ${build ? trustPill(a) : ""}</h1><p class="lead">${esc(a.raw.description || "")}</p>
+      <p class="meta" style="margin-top:4px">${[a.pack ? `${esc(packLabel(a.pack))} pack` : a.made_by ? `made here by ${esc(a.made_by)}` : "made here",
+        build && a.copy_of ? `copy of <a href="#agent/${esc(a.copy_of)}">${esc(titleOf(AGENTS.find(x => x.name === a.copy_of) || {name: a.copy_of}))}</a>` : null,
+        build && !a.pack && !a.error ? (a.for_everyone ? (a.ready ? "an admin made it ready for everyone" : "everyone can use it: it passed its test cases") : "builders only") : null, !build && a.trust?.status === "certified" ? `passes its ${count(a.trust.cases, "test case")}` : null,
+        build ? `<span class="mono">${esc(a.name)}</span>` : null, build && fp ? `version <span class="mono">${esc(fp.slice(0, 7))}</span>` : null].filter(Boolean).join(" · ")}</p></div>
+      <div class="row">${can("admin") && !a.pack && !a.error ? `<button class="btn small" id="share" title="People who only use agents see it once it passes its test cases, or when an admin makes it ready">${a.ready ? "Back to builders only" : "Make ready for everyone"}</button>` : ""}
+      ${usable ? `<a class="btn primary" href="#start/${esc(name)}">▷ ${a.takes_request ? "Start" : "Try it"}</a>` : ""}</div></div>
+    ${a.error ? `<div class="card"><b class="status bad">This agent doesn't load</b><pre>${esc(a.error)}</pre></div>` : ""}
+    <div id="tab"></div>`;
+  if ($("#share")) $("#share").onclick = async () => {
+    $("#share").disabled = true;
+    try { await post(`/api/agents/${encodeURIComponent(name)}/share`, {ready: !a.ready}); await load(); done(a.ready ? "Back to builders only." : "Ready for everyone."); route(); }
+    catch (e) { toast(e.message); $("#share").disabled = false; }
+  };
+  const history = () => jobs.length ? `<div class="rows">${jobs.map(j => `<a class="r" href="#work/${esc(j.id)}"><div><b>${esc(j.title)}</b>
+      <div class="meta">${j.state === "running" ? `<span class="spin"></span> ` : ""}${count(j.run_count, "attempt")}${j.part_count ? ` · ${j.parts_accepted} of ${j.part_count} ${esc(plural(j.part_name))} accepted` : ""}${can("admin") && !mine(j) ? ` · by ${esc(j.by)}` : ""}</div></div>
+      <div style="text-align:right">${workPill(j)}<div class="meta">${when(j.updated_at)}</div></div></a>`).join("")}</div>`
+    : `<div class="card muted">Nothing yet. What you start with this agent appears here.</div>`;
+  if (!build) { $("#tab").innerHTML = `<h2 class="section">History</h2>${history()}`; return; }
+  tab = ["config", "history", "tests", "metrics", "deployment", "activity"].includes(tab) ? tab : "config";
+  $("#tab").innerHTML = `<div class="tabs">${[["config", "Configuration"], ["history", `History (${jobs.length})`], ["tests", "Tests"], ["metrics", "Metrics"], ["deployment", "Deployment"], ["activity", "Activity"]]
+    .map(([k, l]) => `<a href="#agent/${esc(name)}${k === "config" ? "" : "/" + k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</div><div id="pane"></div>`;
+  if (tab === "history") $("#pane").innerHTML = history();
+  else if (tab === "tests") { $("#pane").innerHTML = `<div class="card" id="cases"><h2>Test cases</h2><p class="meta">Loading…</p></div><div class="card" id="evals"><h2>Evaluation</h2><p class="meta">Loading…</p></div>`; casesCard(a); evalsCard(a); }
+  else if (tab === "activity") activityTab(a);
+  else if (tab === "metrics") metricsTab(a);
+  else if (tab === "deployment") deploymentTab(a);
+  else configure(a);
+}
+
+const ACTION = {save_assistant: "saved it", save_test_cases: "changed its test cases", run_evaluation: "evaluated it", duplicate_assistant: "copied it",
+  accept_run: "signed off a result", decide_finding: "decided a finding", accept_part: "accepted a part", share_agent: "changed who sees it",
+  save_schedule: "saved a schedule", pause_schedule: "paused a schedule", resume_schedule: "resumed a schedule", delete_schedule: "removed a schedule",
+  scheduled_run: "started a scheduled run", start_run: "started a run"};
+async function activityTab(a) {
+  const acts = await api(`/api/agents/${a.name}/activity`);
+  $("#pane").innerHTML = acts.length ? `<div class="card"><table><tr><th>When</th><th>Who</th><th>Did</th></tr>${acts.map(x => `<tr><td class="meta" style="white-space:nowrap">${when(x.created_at)}</td>
+      <td>${esc(x.user_name || "")}</td><td>${esc(ACTION[x.action] || x.action)}${x.detail?.model ? ` <span class="meta">on ${esc(x.detail.model)}</span>` : ""}</td></tr>`).join("")}</table>
+      ${can("admin") ? "" : `<p class="meta" style="margin-top:8px">Changes to the agent. What people did with their own work stays theirs.</p>`}</div>`
+    : `<div class="card muted">Nothing recorded yet.</div>`;
+}
+
+function configure(a) {
+  const raw = a ? a.raw : {}, ro = !!a && !a.editable;
+  const st = {
+    name: raw.name || "", title: raw.title || "", description: raw.description || "", example: raw.example || "", prompt: raw.prompt || "",
+    model: raw.model || PARTS.models[0], output: raw.output || "", input: raw.input || "", tools: new Set(raw.tools || []), skills: [...(raw.skills || [])],
+    domain: raw.domain || "", custom: (raw.checks || []).filter(c => c.includes(":")), checks: null,
+    requests: raw.limits?.requests ?? 10, total_tokens: raw.limits?.total_tokens ?? 100000, cost: raw.limits?.cost_usd ?? 0.5, retries: raw.max_retries ?? 2,
+    yaml: a ? a.yaml : "", error: null, raw: false, dirty: false,
+  };
+  DIRTY = false;
+  const t0 = typeInfo(st.output);
+  const defaults = t => new Set(t ? [...t.optional.filter(p => p.default_on && (p.needs || []).every(n => st.tools.has(n))).map(p => p.name), ...t.tool_checks.filter(c => c.default_on && st.tools.has(c.tool)).map(c => c.name)] : []);
+  st.checks = raw.checks ? new Set(raw.checks.filter(c => !c.includes(":"))) : defaults(t0);
+  const form = () => ({name: st.name.trim(), title: st.title, description: st.description, example: st.example, prompt: st.prompt, model: st.model, output: st.output,
+    input: st.input || undefined, tools: [...st.tools], checks: [...st.checks, ...st.custom], max_retries: st.retries, skills: st.skills, domain: st.domain || undefined,
+    limits: {requests: st.requests, total_tokens: st.total_tokens, cost_usd: st.cost || null}});
+  const target = a ? "#pane" : "#main";
+  let vt;
+  const validate = () => { clearTimeout(vt); vt = setTimeout(async () => {
+    const r = await post("/api/agents/preview", form()).catch(e => ({yaml: "", error: e.message}));
+    st.yaml = r.yaml; st.error = r.error;
+    if (!a && !st.error && AGENTS.some(x => x.name === st.name.trim())) st.error = "an agent with this name already exists; choose another name";
+    const s = $("#cfg-status"); if (s) { s.className = "status " + (st.error ? "bad" : "ok"); s.textContent = st.error ? `Still needed: ${st.error}` : st.dirty ? "Valid: ready to save" : "Valid"; }
+    if (st.raw && $("#yaml")) $("#yaml").textContent = st.yaml || "(give it a name first)";
+  }, 200); };
+  const changed = () => { st.dirty = true; DIRTY = true; validate(); };
+  const sec = (title, about, body) => `<div class="cfg"><div><h3>${title}</h3><p>${about}</p></div><div>${body}</div></div>`;
+  const dis = ro ? "disabled" : "";
+
+  function skillsHtml() {
+    const known = ref => PARTS.skills.find(k => k.ref === ref || k.name === ref);
+    return st.skills.map(ref => { const k = known(ref); return `<div class="item"><div class="spread"><div><b>${esc(k?.name || ref)}</b>
+        ${k ? (k.pack ? `<span class="pill info">${esc(packLabel(k.pack))} pack · stays in sync</span>` : `<span class="pill">written here</span>`) : `<span class="pill bad">not found</span>`}
+        <div class="meta">${esc(k?.description || "")}</div></div>
+        <div class="row"><span class="meta mono">${k ? `v ${esc(k.version)}` : ""}</span>${k ? `<button class="btn small" data-readskill="${esc(k.ref)}">${!ro && (!k.pack || owns(k.pack)) ? "Open" : "Read"}</button>` : ""}${ro ? "" : `<button class="x" title="Remove from this agent" data-dropskill="${esc(ref)}">×</button>`}</div></div></div>`; }).join("")
+      || `<p class="meta" style="margin:0 0 8px">No skills: nothing tells it how an expert does this work.</p>`;
+  }
+  const chipOf = ({n, i}) => `<span class="pill ${i ? "" : "bad"}" title="${esc(i?.description || "not an approved tool")}">${esc(i?.label || n)}${ro ? "" : ` <button class="x" style="font-size:13px" data-droptool="${esc(n)}" aria-label="Remove">×</button>`}</span>`;
+  const chosenOf = know => [...st.tools].map(n => ({n, i: toolInfo(n)})).filter(x => isKnowledge(x.i) === know);
+  function knowledgeHtml() {
+    return `<div class="chips">${chosenOf(true).map(chipOf).join("") || `<span class="meta">No knowledge: it answers only from the request and its instructions.</span>`}</div>
+      ${ro ? "" : `<div class="row" style="margin-top:10px"><button class="btn small" id="addknow">+ Add knowledge</button></div>`}`;
+  }
+  function toolsHtml() {
+    return `<div class="chips">${chosenOf(false).map(chipOf).join("") || `<span class="meta">No tools.</span>`}</div>
+      ${ro ? "" : `<div class="row" style="margin-top:10px"><button class="btn small" id="addtool">+ Add a tool</button></div>`}`;
+  }
+  function checksHtml() {
+    const t = typeInfo(st.output);
+    if (!t) return `<p class="meta">Choose what it produces first.</p>`;
+    const missing = p => (p.needs || []).filter(n => !st.tools.has(n));
+    const opt = (p, from) => `<label class="opt"><input type="checkbox" data-chk="${esc(p.name)}" ${st.checks.has(p.name) ? "checked" : ""} ${dis}><div><div class="t">${esc(p.description)}</div>
+      <div class="d">${from}${st.checks.has(p.name) && missing(p).length ? ` · <span style="color:var(--warn)">needs ${missing(p).map(n => esc(toolInfo(n)?.label || n)).join(", ")}, which it isn't allowed</span>` : ""}</div></div></label>`;
+    return `<div class="meta">Always, for every ${esc(t.name)} result</div><ul style="margin:4px 0 10px;padding-left:18px">${t.builtin.map(b => `<li>${esc(b.description)}</li>`).join("")}</ul>
+      ${t.optional.map(p => opt(p, "recommended")).join("")}${t.tool_checks.filter(c => st.tools.has(c.tool)).map(c => opt(c, `comes with ${esc(toolInfo(c.tool)?.label || c.tool)}`)).join("")}
+      ${st.custom.length ? `<p class="meta">Written for its own result: ${st.custom.map(c => esc(c.split(":")[1])).join(", ")}</p>` : ""}`;
+  }
+  function draw() {
+    $(target).innerHTML = `${a ? "" : `<a class="back" href="#agents">← Agents</a><div class="head"><div><h1>New agent</h1><p class="lead">Say what it is, what it produces and how it works. It's saved as one definition file.</p></div></div>`}
+      ${ro ? `<div class="note">This agent comes with the ${esc(packLabel(a.pack))} pack, which changes through its owners' review. You can read everything here; to change it, make your own copy. <button class="btn small" id="dup">Make a copy</button></div>`
+        : a && a.pack ? `<div class="note">This agent comes with the ${esc(packLabel(a.pack))} pack, and you may change it: saving changes it for everyone who uses it. It then shows “changed since tested” until you run its evaluation again on the Tests tab.</div>` : ""}
+      <div class="spread" style="margin-bottom:4px"><span class="meta">${a ? `${esc(a.file)}` : ""}</span>
+        <div class="seg" role="group" aria-label="View"><button data-raw="0" class="${st.raw ? "" : "on"}">Rendered</button><button data-raw="1" class="${st.raw ? "on" : ""}">Raw</button></div></div>
+      ${st.raw ? `<p class="hint">The definition file this form writes, read-only. Switch to Rendered to change it.</p><pre id="yaml" style="max-height:none">${esc(st.yaml || "(give it a name first)")}</pre>` : `
+      ${sec("General", "What it is, and how people see it.", `
+        ${a ? "" : `<label class="f">Name</label><input id="c-name" placeholder="e.g. meeting-notes" value="${esc(st.name)}"><p class="hint">Lower-case letters, digits and dashes; its file is named after it.</p>`}
+        <label class="f">Shown to people as</label><input id="c-title" maxlength="80" placeholder="e.g. Summarise a meeting from its notes" value="${esc(st.title)}" ${dis}><p class="hint">What it does, in a few words: the heading of its card.</p>
+        <label class="f">Description</label><input id="c-desc" placeholder="One line under the heading" value="${esc(st.description)}" ${dis}>
+        <label class="f">Example request</label><input id="c-example" placeholder="Shown to people starting it, so they know what to ask" value="${esc(st.example)}" ${dis}>
+        <div class="grid2"><div><label class="f">Produces</label><select id="c-output" ${dis}><option value="">choose…</option>${PARTS.types.map(t => `<option value="${esc(t.path)}" ${t.path === st.output ? "selected" : ""}>${esc(t.name)}</option>`).join("")}
+          ${st.output && !typeInfo(st.output) ? `<option selected value="${esc(st.output)}">${esc(st.output)}</option>` : ""}</select></div>
+          <div><label class="f">Model</label><select id="c-model" ${dis}>${[...new Set([st.model, ...PARTS.models])].map(m => `<option ${m === st.model ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>${modelsProblem()}</div></div>
+        <p class="hint" id="c-typehint">${esc(typeInfo(st.output)?.description || "")}</p>`)}
+      ${sec("Instructions", "What the model reads before every task: the job, and what a good result looks like. Don't name tools: it picks them by their descriptions. Rules that must always hold belong in Checks.",
+        `<textarea id="c-prompt" rows="10" ${dis} placeholder="The user gives the notes of one meeting and wants a summary.\nA good result lists each decision, who owns each action, and its date.">${esc(st.prompt)}</textarea>`)}
+      ${sec("Skills", "Procedures written by people who do the work. The model sees each one's name and one line, and reads the whole procedure only when a task needs it.",
+        `<div id="skills">${skillsHtml()}</div>${ro ? "" : `<div class="row"><button class="btn small" id="addskill">+ Add a skill</button><button class="btn small" id="newskill">+ Write a new skill</button></div>`}`)}
+      ${sec("Knowledge", "What it can search and quote from. Chosen separately from tools: an agent can have knowledge with no tools, or tools with no knowledge.", `<div id="knowledge">${knowledgeHtml()}</div>`)}
+      ${sec("Tools", "What it can use to act or fetch. Only approved tools are offered; connecting new ones is done in Tools, by the people who manage them.", `<div id="tools">${toolsHtml()}</div>`)}
+      ${sec("Checks", "Rules checked by code on every result. A result that fails one goes back to the model with the reason.", `<div id="checks">${checksHtml()}</div>`)}
+      ${sec("Limits", "Kept low, so a task can't run away with time or money.", `<div class="grid2"><div><label class="f">Stop at cost ($)</label><input id="c-cost" type="number" min="0.01" step="0.05" value="${esc(st.cost)}" ${dis}></div>
+        <div><label class="f">Most model requests</label><input id="c-req" type="number" min="1" value="${esc(st.requests)}" ${dis}></div>
+        <div><label class="f">Retries after a failed check</label><input id="c-ret" type="number" min="0" max="5" value="${esc(st.retries)}" ${dis}></div></div>`)}`}
+      ${ro ? "" : `<div class="savebar"><span class="status" id="cfg-status"></span><span class="meta">${a ? "Saving changes it for everyone; it then shows “changed since tested” until its tests pass again." : ""}</span>
+        <button class="btn primary" id="cfg-save">${a ? "Save" : "Create agent"}</button></div>`}`;
+    wire();
+    validate();
+  }
+  function wire() {
+    $$("[data-raw]").forEach(b => b.onclick = () => { st.raw = b.dataset.raw === "1"; draw(); });
+    if ($("#dup")) $("#dup").onclick = async () => {
+      const copy = prompt("Name of your copy (lower-case letters, digits and dashes):", `${a.name}-copy`);
+      if (!copy) return;
+      try { const r = await post(`/api/agents/${a.name}/duplicate`, {name: copy}); await load(); go(`agent/${r.name}`); } catch (e) { toast(e.message); }
+    };
+    $$("[data-readskill]").forEach(b => b.onclick = () => editSkill(b.dataset.readskill));
+    if ($("#cfg-save")) $("#cfg-save").onclick = save;
+    if (st.raw || ro) return;
+    const bind = (id, key, num) => { const el = $("#" + id); if (el) el.oninput = () => { st[key] = num ? Number(el.value) : el.value; changed(); }; };
+    bind("c-name", "name"); bind("c-title", "title"); bind("c-desc", "description"); bind("c-example", "example"); bind("c-prompt", "prompt");
+    bind("c-cost", "cost", true); bind("c-req", "requests", true); bind("c-ret", "retries", true);
+    $("#c-model").onchange = e => { st.model = e.target.value; changed(); };
+    $("#c-output").onchange = e => { st.output = e.target.value; const t = typeInfo(st.output);
+      if (t && !a && !st.tools.size) st.tools = new Set((PARTS.suggested[t.name] || []).filter(n => toolInfo(n)?.available));
+      st.checks = defaults(t); st.custom = []; $("#c-typehint").textContent = t?.description || ""; $("#checks").innerHTML = checksHtml(); $("#tools").innerHTML = toolsHtml(); $("#knowledge").innerHTML = knowledgeHtml(); wireLists(); changed(); };
+    $("#addskill").onclick = addSkill; $("#newskill").onclick = () => editSkill(null);
+    wireLists();
+  }
+  function wireLists() {
+    $$("[data-chk]").forEach(c => c.onchange = () => { c.checked ? st.checks.add(c.dataset.chk) : st.checks.delete(c.dataset.chk); $("#checks").innerHTML = checksHtml(); wireLists(); changed(); });
+    $$("[data-droptool]").forEach(b => b.onclick = () => { const t = typeInfo(st.output); st.tools.delete(b.dataset.droptool);
+      (t?.tool_checks || []).filter(c => c.tool === b.dataset.droptool).forEach(c => st.checks.delete(c.name)); refresh(); });
+    $$("[data-dropskill]").forEach(b => b.onclick = () => { st.skills = st.skills.filter(s => s !== b.dataset.dropskill); refresh(); });
+    $$("[data-readskill]").forEach(b => b.onclick = () => editSkill(b.dataset.readskill));
+    if ($("#addtool")) $("#addtool").onclick = () => addTool(false);
+    if ($("#addknow")) $("#addknow").onclick = () => addTool(true);
+  }
+  const refresh = () => { if ($("#skills")) $("#skills").innerHTML = skillsHtml(); if ($("#tools")) $("#tools").innerHTML = toolsHtml(); if ($("#knowledge")) $("#knowledge").innerHTML = knowledgeHtml(); if ($("#checks")) $("#checks").innerHTML = checksHtml(); wireLists(); changed(); };
+
+  function addTool(know) {
+    const t = typeInfo(st.output), what = know ? "knowledge" : "a tool";
+    const groups = PARTS.tool_groups.map(g => ({...g, tools: g.tools.filter(x => !st.tools.has(x.name) && isKnowledge(x) === know)})).filter(g => g.tools.length);
+    dialog(`<h2>Add ${what}</h2><p class="hint">${know ? "Approved knowledge sources only." : "Approved tools only, grouped by what they are for."} To connect something new, ask someone who manages tools.</p>
+      <input id="tq" placeholder="Search">
+      <div id="tlist" style="margin-top:8px">${groups.map(g => `<div class="tg"><h3>${esc(g.title)}</h3>${g.tools.map(x => `<label class="opt ${x.available ? "" : "off"}" data-s="${esc((x.label + " " + x.name + " " + (x.description || "")).toLowerCase())}">
+        <input type="checkbox" value="${esc(x.name)}" ${x.available ? "" : "disabled"}><div><div class="t">${esc(x.label)} ${fromServer(x) ? `<span class="pill">${esc(x.server_label)}</span>` : ""} ${x.paid ? `<span class="pill warn">costs money</span>` : ""}</div>
+        <div class="d">${esc(x.description || "")}${x.available ? "" : ` · ${esc(x.unavailable || "not available")}`}</div></div></label>`).join("")}</div>`).join("") || `<p class="meta">It already has every approved ${know ? "knowledge source" : "tool"}.</p>`}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn primary" id="tadd">Add</button></div>`, close => {
+      $("#tq").oninput = () => { const q = $("#tq").value.toLowerCase(); $$("#tlist .opt").forEach(o => o.style.display = !q || o.dataset.s.includes(q) ? "" : "none"); };
+      $("#tadd").onclick = () => { $$("#tlist input:checked").forEach(c => { st.tools.add(c.value); (t?.tool_checks || []).filter(k => k.tool === c.value && k.default_on).forEach(k => st.checks.add(k.name)); }); close(); refresh(); };
+    });
+  }
+  function addSkill() {
+    const left = PARTS.skills.filter(k => !st.skills.includes(k.ref) && !st.skills.includes(k.name));
+    dialog(`<h2>Add a skill</h2>${left.length ? `<p class="hint">A skill added here stays in sync: when its owners improve it, this agent gets the change and shows “changed since tested” until its tests pass again.</p>
+      <div id="slist">${left.map((k, i) => `<label class="opt"><input type="radio" name="sk" value="${esc(k.ref)}" ${i ? "" : "checked"}><div><div class="t">${esc(k.name)} ${k.pack ? `<span class="pill info">${esc(packLabel(k.pack))} pack</span>` : `<span class="pill">written here</span>`}</div><div class="d">${esc(k.description)}</div></div></label>`).join("")}</div>
+      <label class="f">How</label>${[["use", "Use it as it is (recommended)", "Stays in sync with its owners' fixes."], ["copy", "Make my own copy", "An independent copy written here, which you can change; later fixes don't reach it. Skills with scripts can only be used as they are."]]
+        .map(([k, tt, d], i) => `<label class="radio ${i ? "" : "on"}"><input type="radio" name="how" value="${k}" ${i ? "" : "checked"}><div><b>${tt}</b><span>${d}</span></div></label>`).join("")}
+      <div id="copyname" style="display:none"><label class="f">Name of the copy</label><input id="cname"></div>` : `<p class="meta">It already has every skill there is.</p>`}
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button>${left.length ? `<button class="btn primary" id="sadd">Add</button>` : ""}</div>`, close => {
+      if (!left.length) return;
+      const how = () => $("input[name=how]:checked").value, pick = () => PARTS.skills.find(k => k.ref === $("input[name=sk]:checked").value);
+      const sync = () => { $$(".radio").forEach(r => r.classList.toggle("on", $("input", r).checked)); $("#copyname").style.display = how() === "copy" ? "" : "none"; if (how() === "copy" && !$("#cname").value) $("#cname").value = `${pick().name}-${st.name || "own"}`; };
+      $$("input[name=how],input[name=sk]").forEach(r => r.onchange = sync);
+      $("#sadd").onclick = async () => {
+        const k = pick();
+        if (how() === "use") { st.skills.push(PARTS.skills.filter(x => x.name === k.name).length > 1 ? k.ref : k.name); close(); return refresh(); }
+        try {
+          const full = (await api("/api/skills")).find(x => x.ref === k.ref);
+          if ((full.scripts || []).length) return toast("This skill brings scripts, so it can only be used as it is.");
+          const name = $("#cname").value.trim();
+          await post("/api/skills/save", {name, description: full.description, text: full.text});
+          PARTS = await api("/api/parts"); st.skills.push(name); close(); refresh(); done(`Copied as ${name}.`);
+        } catch (e) { toast(e.message); }
+      };
+    });
+  }
+  async function editSkill(ref) {
+    const all = await api("/api/skills");
+    const k = ref ? all.find(x => x.ref === ref || x.name === ref) : {name: "", description: "", text: "", editable: true, used_by: [], isNew: true, pack: null};
+    if (!k) return toast("That skill no longer exists.");
+    const mine = a?.pack && owns(a.pack);
+    skillDialog(ro ? {...k, editable: false} : k, {homes: [["", "This Studio"], ...(mine ? [[a.pack, `The ${packLabel(a.pack)} pack`]] : [])],
+      home: mine ? a.pack : "", onSaved: async name => { PARTS = await api("/api/parts"); if (k.isNew && name) st.skills.push(name); refresh(); }});
+  }
+  async function save() {
+    try { await post("/api/agents/save", {...form(), overwrite: !!a}); DIRTY = false; await load(); done("Saved."); go(`agent/${st.name.trim()}`); }
+    catch (e) { toast(e.message); }
+  }
+  draw();
+}
+
+const EXPECT_KINDS = {contains: "mentions", not_contains: "never mentions", includes: "one item of a list holds", excludes: "no item of a list holds",
+                      count: "how many items a list has", declines: "declines the request (not its job)", equals: "a field is",
+                      covers: "names all (or a share) of", matches: "matches a reference file"};
+async function casesCard(a) {
+  let data;
+  try { data = await api(`/api/agents/${a.name}/cases`); } catch (e) { $("#cases").innerHTML = `<h2>Test cases</h2><p class="status bad">${esc(e.message)}</p>`; return; }
+  const own = data.own.map(c => ({...c, expect: c.expect.map(e => ({...e}))}));
+  const show = (c, isMine, i) => `<div class="item"><div class="spread"><div><b>${esc(c.name)}</b> ${isMine ? "" : `<span class="pill">${esc(packLabel(a.pack))} pack</span>`}</div>
+      ${isMine ? `<span class="row"><button class="btn small" data-edit="${i}">Edit</button><button class="btn small" data-del="${i}">Remove</button></span>` : ""}</div>
+      <div class="small">${esc(c.request)}</div>${c.files?.length ? `<div class="muted small">files: ${c.files.map(esc).join(", ")}</div>` : ""}
+      <ul class="small" style="margin:4px 0 0">${c.described.map(d => `<li>${esc(d)}</li>`).join("")}</ul></div>`;
+  const render = () => {
+    const mayWrite = !a.pack || owns(a.pack);
+    $("#cases").innerHTML = `<div class="spread"><h2>Test cases</h2>${mayWrite ? `<button class="btn small primary" id="case-add">+ Add a test case</button>` : ""}</div>
+      ${mayWrite ? "" : `<p class="meta">Its test cases come with the ${esc(packLabel(a.pack))} pack: its owners change them, since they decide its certification.</p>`}
+      <p class="hint">A request with a known right answer: what a correct result mentions, contains or leaves out.</p>
+      ${data.pack.map(c => show(c, false)).join("")}${own.map((c, i) => show(c, true, i)).join("")}
+      ${!data.pack.length && !own.length ? `<p class="muted">None yet. Until it has some, this agent stays experimental.</p>` : ""}
+      <div id="case-form"></div>`;
+    if ($("#case-add")) $("#case-add").onclick = () => edit(null);
+    $$("[data-edit]").forEach(b => b.onclick = () => edit(+b.dataset.edit));
+    $$("[data-del]").forEach(b => b.onclick = () => { const k = +b.dataset.del; if (confirm(`Remove the test case ${own[k].name}?`)) save(own.filter((_, n) => n !== k)); });
+  };
+  const save = async (list = own) => {
+    try { data = await post(`/api/agents/${a.name}/cases`, {cases: list.map(({name, request, expect}) => ({name, request, expect}))});
+          own.length = 0; data.own.forEach(c => own.push({...c, expect: c.expect.map(e => ({...e}))})); await load();
+          const fresh = AGENTS.find(x => x.name === a.name); if (fresh) a.trust = fresh.trust; render(); evalsCard(a); done("Test cases saved."); }
+    catch (e) { toast(e.message); }
+  };
+  const edit = i => {
+    const c = i === null ? {name: "", request: "", expect: [{contains: ""}]} : {...own[i], expect: own[i].expect.map(e => ({...e}))};
+    const kindOf = e => Object.keys(EXPECT_KINDS).find(k => k in e) || "contains";
+    const row = (e, j) => { const k = kindOf(e); const v = e[k];
+      return `<div class="row exp" data-j="${j}" style="margin:4px 0;flex-wrap:nowrap"><select data-f="kind" style="max-width:220px">${Object.entries(EXPECT_KINDS).map(([kk, label]) => `<option value="${kk}" ${kk === k ? "selected" : ""}>${esc(label)}</option>`).join("")}</select>
+        ${k === "declines" ? `<select data-f="value"><option value="true" ${v ? "selected" : ""}>yes</option><option value="false" ${v ? "" : "selected"}>no</option></select>`
+          : k === "count" ? `<input data-f="value" placeholder="list, e.g. findings" value="${esc(v || "")}"><input data-f="min" type="number" placeholder="at least" value="${e.min ?? ""}"><input data-f="max" type="number" placeholder="at most" value="${e.max ?? ""}">`
+          : k === "includes" || k === "excludes" ? `<input data-f="value" placeholder="values, comma-separated: P-1005, P-1008" value="${esc((v || []).join(", "))}"><input data-f="in" placeholder="in, e.g. findings.records" value="${esc(e.in || "")}">`
+          : k === "equals" ? `<input data-f="in" placeholder="field, e.g. answered" value="${esc(e.in || "")}"><input data-f="value" placeholder="value: true, false, a number or words" value="${esc(v === undefined || v === "" ? "" : String(v))}">`
+          : k === "covers" ? `<input data-f="value" placeholder="values, comma-separated: P-1002, P-1003, P-1004" value="${esc((v || []).join(", "))}"><input data-f="in" placeholder="in (optional), e.g. findings.records" value="${esc(e.in || "")}"><input data-f="share" type="number" step="0.05" min="0.05" max="1" placeholder="share, e.g. 0.8" value="${e.share ?? ""}">`
+          : k === "matches" ? `<input data-f="value" placeholder="file next to the case file, e.g. expected/summary.json" value="${esc(v || "")}"><input data-f="in" placeholder="field (optional), e.g. summary" value="${esc(e.in || "")}">`
+          : `<input data-f="value" placeholder="words" value="${esc(v || "")}">`}
+        <button class="x" data-x="${j}" aria-label="Remove">×</button></div>`; };
+    const draw = () => {
+      $("#case-form").innerHTML = `<div class="card inset"><h3>${i === null ? "New test case" : `Edit ${esc(c.name)}`}</h3>
+        <label class="f">Name</label><input id="c-name" value="${esc(c.name)}" placeholder="e.g. second approval">
+        <label class="f">Request</label><textarea id="c-req" rows="2" placeholder="as a person would ask it">${esc(c.request)}</textarea>
+        <label class="f">A correct result…</label><div id="c-exp">${c.expect.map(row).join("")}</div>
+        <p class="hint">Paths name fields of the result joined by dots; the first list on the way is the items: <code>findings.records</code> is each finding's records. A reference file lives next to the case file in agents/config/cases/.</p>
+        <div class="row"><button class="btn small" id="c-more">+ Another expectation</button><span style="flex:1"></span><button class="btn" id="c-cancel">Cancel</button><button class="btn primary" id="c-save">Save test case</button></div></div>`;
+      $$("#c-exp .exp").forEach(el => {
+        const j = +el.dataset.j;
+        const read = () => { const k = $("[data-f=kind]", el).value, val = $("[data-f=value]", el)?.value ?? "";
+          const typed = t => t === "true" ? true : t === "false" ? false : t.trim() !== "" && !isNaN(+t) ? +t : t;
+          const n = {[k]: k === "declines" ? val === "true" : ["includes", "excludes", "covers"].includes(k) ? val.split(",").map(x => x.trim()).filter(Boolean) : k === "equals" ? typed(val.trim()) : val};
+          if ($("[data-f=in]", el) && ($("[data-f=in]", el).value.trim() || !["covers", "matches"].includes(k))) n.in = $("[data-f=in]", el).value.trim();
+          if (k === "covers" && $("[data-f=share]", el).value !== "") n.share = +$("[data-f=share]", el).value;
+          if (k === "count") { const mn = $("[data-f=min]", el).value, mx = $("[data-f=max]", el).value; if (mn !== "") n.min = +mn; if (mx !== "") n.max = +mx; }
+          c.expect[j] = n; };
+        $("[data-f=kind]", el).onchange = () => { c.expect[j] = {[$("[data-f=kind]", el).value]: $("[data-f=kind]", el).value === "declines" ? true : ""}; keep(); draw(); };
+        $$("input,select", el).forEach(x => { if (x.dataset.f !== "kind") x.oninput = x.onchange = read; });
+      });
+      $$("[data-x]").forEach(b => b.onclick = () => { keep(); c.expect.splice(+b.dataset.x, 1); draw(); });
+      $("#c-more").onclick = () => { keep(); c.expect.push({contains: ""}); draw(); };
+      $("#c-cancel").onclick = () => { $("#case-form").innerHTML = ""; };
+      $("#c-save").onclick = () => { keep(); const next = [...own]; if (i === null) next.push(c); else next[i] = c; save(next); };
+    };
+    const keep = () => { c.name = $("#c-name").value.trim(); c.request = $("#c-req").value.trim(); };
+    draw();
+  };
+  render();
+}
+
+async function evalsCard(a, poll) {
+  let st;
+  try { st = await api(`/api/agents/${a.name}/evals`); } catch (e) { $("#evals").innerHTML = `<h2>Evaluation</h2><p class="status bad">${esc(e.message)}</p>`; return; }
+  if (!$("#evals")) return;
+  const run = st.running && !st.running.done ? st.running : null;
+  const models = [...new Set([a.raw.model, ...PARTS.models])].filter(m => modelOk(m, a.data));
+  const last = st.reports[0];
+  const mayEval = !a.pack || owns(a.pack);
+  $("#evals").innerHTML = `<div class="spread"><h2>Evaluation</h2>${st.trust ? `<span class="pill ${TRUST[st.trust.status] || ""}">${esc(st.trust.label)}</span>` : ""}</div>
+    <p class="hint">Runs every test case as an ordinary run, then scores each result. ${st.trust.cases ? "" : "Add test cases first."}</p>
+    ${!mayEval ? `<p class="meta">Only the ${esc(packLabel(a.pack))} pack's owners or the pack superadmin can evaluate it.</p>` : run ? `<p><span class="spin"></span> Running: ${run.done_cases}/${run.total} cases on ${esc(run.model)}…</p>`
+      : `<div class="row"><label class="small">Model <select id="ev-model" style="width:auto">${models.map(m => `<option ${m === a.raw.model ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+         <label class="small">Stop at $ <input id="ev-cap" type="number" step="0.1" min="0.1" value="1.00" style="width:80px"></label>
+         <button class="btn primary" id="ev-go" ${st.trust.cases ? "" : "disabled"}>Run the test cases</button>
+         <span class="muted small">Certifies only on its own model (${esc(a.raw.model)}).</span></div>`}
+    ${st.running?.error ? `<p class="status bad">${esc(st.running.error)}</p>` : ""}
+    ${last ? `<h3>Last result: ${last.cases_passed}/${last.cases} cases passed <span class="muted small">· ${esc(last.model)}${last.served && last.served !== last.model.split(":")[1] ? ` (answered by ${esc(last.served)})` : ""} · ${when(last.finished)}${last.run_by ? ` · run by ${esc(last.run_by.name)}` : ""}${last.cost != null ? ` · $${Number(last.cost).toFixed(4)}` : ""}${last.complete ? "" : " · incomplete"}</span></h3>
+      <table><tr><th>Case</th><th></th><th>What was checked</th></tr>${(last.results || []).map(r => `<tr><td><b>${esc(r.case)}</b>${r.folder && r.folder.includes("/ui-") && can("builder") ? `<div><a class="small" href="#trace/${esc(r.folder)}">its steps</a></div>` : ""}</td>
+        <td>${r.passed ? `<span class="pill ok">passed</span>` : `<span class="pill bad">failed</span>`}</td>
+        <td class="small">${r.error ? `<span class="status bad">${esc(r.error)}</span>` : r.scores.map(sc => `<div>${sc.passed ? "✓" : "✗"} ${esc(sc.criterion)}${sc.detail ? ` <span class="muted">(${esc(sc.detail)})</span>` : ""}</div>`).join("")}</td></tr>`).join("")}</table>
+      ${st.reports.length > 1 ? `<details class="more"><summary>Earlier evaluations</summary><table>${st.reports.slice(1).map(r => `<tr><td>${when(r.finished)}</td><td>${esc(r.model)}</td><td>${r.cases_passed}/${r.cases}</td><td class="mono small">${esc(r.fingerprint || "")}</td></tr>`).join("")}</table></details>` : ""}` : ""}`;
+  if ($("#ev-go")) $("#ev-go").onclick = async () => {
+    $("#ev-go").disabled = true;
+    try { await post(`/api/agents/${a.name}/evals`, {model: $("#ev-model").value, max_cost: +$("#ev-cap").value}); evalsCard(a, true); }
+    catch (e) { toast(e.message); $("#ev-go").disabled = false; }
+  };
+  const here = () => location.hash === `#agent/${a.name}/tests`;
+  if (run) { clearTimeout(timer); timer = setTimeout(() => here() && evalsCard(a, true), 3000); }
+  else if (poll) { await load(); if (here()) route(); }
+}
+
+function pageStart(name) {
+  const a = AGENTS.find(x => x.name === name);
+  if (!a || a.error) return go("agents");
+  const build = can("builder");
+  $("#main").innerHTML = `<a class="back" href="#agent/${esc(name)}">← ${esc(titleOf(a))}</a>
+    <div class="head"><div><h1>${esc(titleOf(a))}</h1><p class="lead">${esc(a.raw.description || "")}</p></div></div>
+    <div class="card" style="max-width:820px">
+      ${a.takes_request ? `<label class="f" for="req">What do you need?</label>
+        <textarea id="req" rows="4" placeholder="${esc(a.raw.example ? `e.g. ${a.raw.example}` : "Say what you need.")}"></textarea>
+        <label class="f">Your files <span class="meta">(optional)</span></label><div class="drop" id="drop" tabindex="0">Drop files here, or click to choose <span class="meta">(.xlsx, .csv, .pdf, .docx, .txt, .md, .json; up to 20 MB each)</span><input type="file" id="file" accept=".xlsx,.csv,.pdf,.docx,.txt,.md,.json" multiple hidden></div>
+        <div class="chips" id="files" style="margin-top:6px"></div>`
+      : `<label class="f">Input (JSON)</label><p class="hint">This agent is normally used by other agents, with structured input.</p><textarea id="json" class="mono" rows="10">{}</textarea>`}
+      ${build ? `<details class="more" style="margin-top:12px"><summary>Model</summary><select id="model" style="margin-top:6px">${[...new Set([a.raw.model, ...PARTS.models])].filter(m => modelOk(m, a.data)).map(m => `<option ${m === a.raw.model ? "selected" : ""}>${esc(m)}</option>`).join("")}</select>${modelsProblem()}</details>` : ""}
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="go">Start</button><span class="meta" id="note"></span></div></div>`;
+  const model = () => $("#model")?.value || a.raw.model;
+  const note = () => $("#note").textContent = `${a.cost_cap ? `Stops at $${a.cost_cap}` : ""}${build ? ` · ${model()}: ${modelNote(model())}` : ""}`;
+  if ($("#model")) $("#model").onchange = note; note();
+  const chosen = [];
+  if (a.takes_request) {
+    const add = fs => { for (const f of fs) chosen.push(f); $("#files").innerHTML = chosen.map((f, i) => `<span class="pill">${esc(f.name)} <button class="x" style="font-size:13px" data-rm="${i}" aria-label="Remove">×</button></span>`).join("");
+      $$("[data-rm]").forEach(b => b.onclick = () => { chosen.splice(+b.dataset.rm, 1); add([]); }); };
+    $("#drop").onclick = () => $("#file").click(); $("#drop").onkeydown = e => { if (e.key === "Enter") $("#file").click(); };
+    $("#file").onchange = e => add(e.target.files);
+    $("#drop").ondragover = e => { e.preventDefault(); $("#drop").classList.add("over"); };
+    $("#drop").ondragleave = () => $("#drop").classList.remove("over");
+    $("#drop").ondrop = e => { e.preventDefault(); $("#drop").classList.remove("over"); add(e.dataTransfer.files); };
+  }
+  $("#go").onclick = async () => {
+    $("#go").disabled = true;
+    try {
+      const body = {agent: a.name, model: model()};
+      if (a.takes_request) {
+        body.request = $("#req").value.trim();
+        if (!body.request) throw new Error("Say what you need first.");
+        body.uploads = [];
+        for (const f of chosen) { const fd = new FormData(); fd.append("file", f); body.uploads.push((await api("/api/upload", {method: "POST", body: fd})).id); }
+      } else { try { body.input = JSON.parse($("#json").value); } catch { throw new Error("The input is not valid JSON."); } }
+      const {job} = await post("/api/runs", body);
+      go(`work/${job}`);
+    } catch (e) { $("#note").innerHTML = `<span class="status bad">${esc(e.message)}</span>`; $("#go").disabled = false; }
+  };
+}
+
+async function pageWork(id, tab) {
+  let j;
+  try { j = await api(`/api/jobs/${encodeURIComponent(id)}`); }
+  catch (e) { if (e.message === STALE) throw e;
+    $("#main").innerHTML = `<a class="back" href="#agents">← Agents</a><div class="card"><h2>There's nothing here</h2><p class="muted">This piece of work doesn't exist, or it isn't yours.</p></div>`; return; }
+  const a = AGENTS.find(x => x.name === j.agent) || {name: j.agent, raw: {}, takes_request: true};
+  const runs = j.runs, live = runs.find(r => r.running), result = [...runs].reverse().find(r => r.ok), last = runs[runs.length - 1];
+  const signed = !!result?.accepted;
+  tab = ["result", "asked", "attempts"].includes(tab) ? tab : "result";
+  const nFind = j.review?.items.length;
+  $("#main").innerHTML = `<a class="back" href="#agent/${esc(a.name)}">← ${esc(titleOf(a))}</a>
+    <div class="print-head">${BRAND.mark ? `<img src="${esc(BRAND.mark)}" alt="">` : ""}<div><b>${esc(BRAND.organisation || BRAND.product)}</b><span>${esc(titleOf(a))} · ${esc(j.title)} · started ${when(j.created_at)} · printed ${new Date().toLocaleString()}${signed ? " · signed off" : " · not yet signed off"}</span></div></div>
+    <div class="head"><div><h1>${esc(j.title)} ${workPill(j)}</h1><p class="meta">${esc(titleOf(a))} · started ${when(j.created_at)}${j.by && can("admin") ? ` by ${esc(j.by)}` : ""}${can("builder") && j.cost != null ? ` · ${money(j.cost)}` : ""}</p></div>
+      <div class="row">${result && !live && tab === "result" ? `<button class="btn" id="print" title="Print the report, or save it as PDF">Print report</button>` : ""}
+      ${!live && a.takes_request && j.mine ? `<button class="btn" id="change">${result ? "Ask for a change" : "Try again"}</button>` : ""}</div></div>
+    ${j.mine ? "" : `<p class="note">${esc(j.by || "Someone")}'s work. You can look at it; deciding, signing off and asking for changes are theirs.</p>`}
+    <div class="tabs">${[["result", nFind != null ? `Findings (${nFind})` : "Result"], ["asked", "What was asked"], ["attempts", `Attempts (${runs.length})`]]
+      .map(([k, l]) => `<a href="#work/${esc(id)}${k === "result" ? "" : "/" + k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</div><div id="pane"></div>`;
+  if ($("#change")) $("#change").onclick = () => askChange(j, a, result || last);
+  if ($("#print")) $("#print").onclick = () => window.print();
+  if (tab === "asked") return askedTab(j);
+  if (tab === "attempts") return attemptsTab(j);
+  if (live) return watch(j, live);
+  if (!result) {
+    const why = last?.status === "declined" ? `<b class="status warn">Not this agent's job</b><p>${esc(last.declined || "")}</p><p class="hint">If it is, say so more clearly in the request, or ask whoever builds this agent.</p>`
+      : `<b class="status bad">It didn't finish</b>${can("builder") ? `<pre>${esc(last?.error || "no result")}</pre>` : `<p>Something went wrong while it worked, so there is no result. What went wrong is kept for the people who build this agent.</p>`}
+         ${j.mine ? `<p class="hint">Use “Try again” to start it once more; what it was given stays the same.</p>` : ""}`;
+    $("#pane").innerHTML = `<div class="card">${why}</div>`;
+    return;
+  }
+  const res = await api(`/api/runs/${result.id}/result`);
+  const parts = partsCard(j);
+  if (j.review && Array.isArray(res.output?.findings)) return reviewFindings(j, result, res.output, parts, res.files);
+  $("#pane").innerHTML = (result.status === "partial" ? `<div class="card"><b class="status warn">Partly done: some of the work failed</b><p class="hint">The result covers only what worked; below is what failed and why.</p></div>` : "")
+    + parts + renderOutput(res.output || {}, res.files)
+    + `<div class="sumbar"><span class="meta">${signed ? `Signed off${result.accepted_by ? ` by ${esc(result.accepted_by)}` : ""}. This records the review; it changes nothing elsewhere.` : "Check the result, then sign it off, or ask for a change."}</span>
+       ${j.mine ? `<button class="btn ${signed ? "" : "primary"}" id="sign">${signed ? "Undo sign-off" : "Sign off"}</button>` : ""}</div>`;
+  wireParts(j);
+  if ($("#sign")) $("#sign").onclick = () => signOff(result, !signed, id);
+}
+
+async function signOff(run, accepted, jobId) {
+  if ($("#sign")) $("#sign").disabled = true;
+  try { await post(`/api/runs/${run.id}/accept`, {accepted}); done(accepted ? "Signed off, with your name and the time." : "Sign-off undone."); pageWork(jobId); } catch (e) { toast(e.message); }
+}
+
+function mdHtml(text) {
+  const inline = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  const out = [], lines = String(text ?? "").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i], h = l.match(/^(#{1,4})\s+(.*)/);
+    if (h) out.push(`<h4 style="margin:14px 0 6px">${inline(h[2])}</h4>`);
+    else if (l.startsWith("|")) {
+      const rows = [];
+      for (; i < lines.length && lines[i].startsWith("|"); i++) rows.push(lines[i]);
+      i--;
+      const body = rows.filter(r => !/^\|[\s:|-]+\|?$/.test(r));
+      out.push(`<table>${body.map((r, n) => `<tr>${cells(r).map(c => n ? `<td>${inline(c)}</td>` : `<th>${inline(c)}</th>`).join("")}</tr>`).join("")}</table>`);
+    } else if (l.startsWith("- ")) {
+      const items = [];
+      for (; i < lines.length && lines[i].startsWith("- "); i++) items.push(`<li>${inline(lines[i].slice(2))}</li>`);
+      i--;
+      out.push(`<ul class="small">${items.join("")}</ul>`);
+    } else if (l.trim()) out.push(`<p class="small" style="margin:6px 0">${inline(l)}</p>`);
+  }
+  return out.join("");
+}
+
+function reviewFindings(j, run, out, parts, files) {
+  const RISK = {high: "bad", medium: "warn", low: ""};
+  const items = j.review.items, fs = out.findings.filter(x => x && typeof x === "object"), signed = !!run.accepted, acts = j.mine;
+  const checks = (AGENTS.find(x => x.name === run.agent)?.check_list || []).map(c => c.description).filter(Boolean);
+  const docs = Object.entries(files || {}).filter(([n]) => !n.endsWith(".csv"));
+  let busy = false;
+  let sel = Math.max(0, items.findIndex(i => !i.decision));
+  const fmt = n => n == null ? "" : Number(n).toLocaleString("en-IN", {maximumFractionDigits: 2});
+  const draw = () => {
+    const f = fs[sel], it = items[sel], decided = items.filter(i => i.decision).length;
+    $("#pane").innerHTML = `${parts}<div class="card"><p style="margin:0">${esc(out.summary || "")}</p>
+        <details class="more"><summary>Tests performed (${(out.tests_performed || []).length})${out.open_questions?.length ? ` · open questions (${out.open_questions.length})` : ""}</summary>
+        <ul class="small">${(out.tests_performed || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul>${out.open_questions?.length ? `<b class="small">Open questions</b><ul class="small">${out.open_questions.map(q => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}</details>
+        ${docs.map(([n, t]) => `<details class="more"><summary>${esc(n)}</summary><div class="spread"><span></span><button class="btn small" data-copy="${esc(n)}">Copy</button></div>${n.endsWith(".md") ? mdHtml(t) : `<pre>${esc(t)}</pre>`}</details>`).join("")}</div>
+      ${fs.length ? `<div class="sumbar"><div><b>${decided} of ${fs.length} findings decided</b><div class="progress"><i style="width:${decided / fs.length * 100}%"></i></div></div>
+        <div class="row"><span class="meta" style="max-width:380px;text-align:right">${signed ? `Signed off${run.accepted_by ? ` by ${esc(run.accepted_by)}` : ""}. This records the review; it changes nothing in other systems.` : decided < fs.length ? "Decide every finding to sign off." : "Ready to sign off. Sign-off records your review only."}</span>
+        ${acts ? `<button class="btn ${signed ? "" : "primary"}" id="sign" ${!signed && decided < fs.length ? "disabled" : ""}>${signed ? "Undo sign-off" : "Sign off"}</button>` : ""}</div></div>
+      <div class="review"><div class="flist">${fs.map((x, i) => `<button class="fitem ${i === sel ? "on" : ""}" data-f="${i}"><span class="t">${i + 1}. ${esc(x.title)}</span>
+          <span class="s">${x.risk ? `<span class="pill ${RISK[x.risk] || ""}">${esc(x.risk)} risk</span>` : "<span></span>"}${items[i].decision ? `<span class="pill ${items[i].decision === "confirmed" ? "ok" : "bad"}">${items[i].decision}</span>`
+            : items[i].earlier ? `<span class="pill info">changed · decide again</span>` : `<span class="meta">to decide</span>`}</span></button>`).join("")}</div>
+        <div class="card" style="margin:0"><div class="spread"><h2 style="margin:0">${sel + 1}. ${esc(f.title || "Untitled finding")}</h2><span class="meta">${esc(String(f.test || "").replace(/_/g, " "))}</span></div>
+          ${it.earlier && !it.decision ? `<p class="callout">Changed since you decided it: what it asserts is different now. Earlier you ${esc(it.earlier.decision)} it${it.earlier.reason ? ` (“${esc(it.earlier.reason)}”)` : ""}; that stays in the record.</p>` : ""}
+          ${it.decision ? `<p class="meta" style="margin-top:6px">${it.decision === "confirmed" ? "Confirmed" : "Dismissed"} by ${esc(it.by || "")}${it.at ? `, ${when(it.at)}` : ""}${it.reason ? `: “${esc(it.reason)}”` : ""}</p>` : ""}
+          <div class="chips" style="margin-top:8px">${(f.records || []).map(r => `<span class="pill mono">${esc(r)}</span>`).join("")}${f.amount != null ? `<span class="pill">total ${fmt(f.amount)}</span>` : ""}${/^https?:/.test(f.source_link || "") ? `<a class="btn small" href="${esc(f.source_link)}" target="_blank" rel="noopener">Open the source${f.page != null ? `, page ${esc(f.page)}` : ""}</a>` : ""}</div>
+          <dl class="facts">${f.condition ? `<dt>What was found</dt><dd>${esc(f.condition)}</dd>` : ""}
+            ${f.criteria || (f.citations || []).length ? `<dt>Rule it breaks</dt><dd>${esc(f.criteria).replace(/\s*\[(\d+)\]/g, "")}${(f.citations || []).map(c => `<blockquote>“${esc(c.quote)}”</blockquote><div class="meta" style="margin-top:4px">${esc(c.document)}${c.page != null ? ` · page ${esc(c.page)}` : ""}</div>`).join("")}</dd>` : ""}
+            ${f.cause ? `<dt>Why it happened</dt><dd>${esc(f.cause)}</dd>` : ""}${f.effect ? `<dt>Why it matters</dt><dd>${esc(f.effect)}</dd>` : ""}${f.recommendation ? `<dt>Recommendation</dt><dd>${esc(f.recommendation)}</dd>` : ""}</dl>
+          ${signed || !acts ? "" : `<div class="row"><button class="btn primary" data-decide="confirmed">Confirm finding</button><button class="btn" data-decide="dismissed">Dismiss…</button><button class="btn" id="fchange">Ask for a change on this finding</button></div>`}
+          ${checks.length ? `<p class="meta" style="margin-top:10px">Checked by the Studio before you saw it: ${checks.map(c => esc(c.replace(/\.$/, ""))).join("; ")}.</p>` : ""}</div></div>`
+      : `<div class="card"><span class="pill ok">No exceptions found</span><p class="hint">Check the tests performed above, then sign it off.</p>
+         ${acts ? `<button class="btn ${signed ? "" : "primary"}" id="sign">${signed ? "Undo sign-off" : "Sign off"}</button>` : ""}</div>`}`;
+    wireParts(j);
+    $$("[data-copy]").forEach(b => b.onclick = () => navigator.clipboard?.writeText(files[b.dataset.copy]).then(() => b.textContent = "Copied"));
+    $$("[data-f]").forEach(b => b.onclick = () => { sel = +b.dataset.f; draw(); });
+    if ($("#sign")) $("#sign").onclick = () => signOff(run, !signed, j.id);
+    $$("[data-decide]").forEach(b => b.onclick = () => b.dataset.decide === "dismissed" ? dismiss() : decide("confirmed"));
+    if ($("#fchange")) $("#fchange").onclick = () => askChange(j, AGENTS.find(x => x.name === run.agent) || {name: run.agent}, run, `About finding ${sel + 1} (${f.title}): `);
+  };
+  const decide = async (decision, reason) => {
+    if (busy) return;
+    busy = true; $$("[data-decide]").forEach(b => b.disabled = true);
+    try {
+      const r = await post(`/api/jobs/${j.id}/decide`, {run: run.id, key: items[sel].key, decision, reason});
+      r.items.forEach((x, i) => items[i] = x); toast(null);
+      const next = items.findIndex(i => !i.decision);
+      if (next >= 0) sel = next;
+      draw();
+      if (next < 0) done("Every finding is decided: you can sign off.");
+    } catch (e) { toast(e.message); $$("[data-decide]").forEach(b => b.disabled = false); }
+    finally { busy = false; }
+  };
+  const dismiss = () => dialog(`<h2>Dismiss this finding</h2><p class="hint">Say why, so whoever reads this review later understands. Required.</p>
+      <textarea id="why" rows="3" maxlength="2000" placeholder="e.g. The second approval is on file; the export missed it."></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn primary" id="dok">Dismiss</button></div>`, close => {
+    $("#dok").onclick = () => { const why = $("#why").value.trim(); if (!why) return toast("Write why it is dismissed."); close(); decide("dismissed", why); };
+  });
+  draw();
+}
+
+function askChange(j, a, from, prefix = "") {
+  dialog(`<h2>${from?.ok ? "Ask for a change" : "Try again"}</h2>
+    <p class="hint">${from?.ok ? "A new attempt in this piece of work. It gets the result so far; say only what to change. A finding you decided keeps its decision if it comes back unchanged; a changed one comes back to you." : "Starts it once more with the same request and files. Add anything that should be different."}</p>
+    <textarea id="fu-req" rows="4" placeholder="e.g. Leave out anything dated before March.">${esc(prefix)}</textarea>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn primary" id="fu-go">Start</button></div>`, close => {
+    $("#fu-go").onclick = async () => {
+      const request = $("#fu-req").value.trim() || (from?.ok ? "" : (j.runs[0]?.request || ""));
+      if (!request) return toast("Say what should change.");
+      $("#fu-go").disabled = true;
+      try { await post("/api/runs", {agent: a.name, request, parent: from.id}); close(); pageWork(j.id); }
+      catch (e) { toast(e.message); $("#fu-go").disabled = false; }
+    };
+  });
+}
+
+async function askedTab(j) {
+  const first = j.runs[0];
+  const meta = first ? await api(`/api/runs/${first.id}/input`).catch(() => null) : null;
+  const inp = meta?.input || {};
+  const follow = j.runs.slice(1).filter(r => r.request);
+  $("#pane").innerHTML = `<div class="card" style="max-width:860px">${"request" in inp ? `<div style="white-space:pre-wrap">${esc(inp.request) || "<span class='muted'>(empty)</span>"}</div>`
+      : `<pre>${esc(JSON.stringify(inp, null, 2))}</pre>`}
+    <p class="meta" style="margin-top:8px">${[(inp.files || []).length ? `files: ${inp.files.map(esc).join(", ")}` : "no files",
+      first ? esc(can("builder") ? first.agent : titleOf(AGENTS.find(x => x.name === first.agent) || {name: first.agent})) : null,
+      can("builder") && meta?.model ? esc(meta.model) : null].filter(Boolean).join(" · ")}</p></div>
+    ${follow.length ? `<h2 class="section">Asked since</h2><div class="rows">${follow.map(r => `<div class="r"><div style="white-space:pre-wrap">${esc(r.request)}</div><span class="meta">${when(r.when)}</span></div>`).join("")}</div>` : ""}`;
+}
+
+function attemptsTab(j) {
+  const build = can("builder");
+  $("#pane").innerHTML = `<div class="rows">${j.runs.map((r, i) => `<div class="r"><div><b>Attempt ${i + 1}</b>${r.parent ? ` · <span class="meta">asked: “${esc((r.request || "").slice(0, 160))}”</span>` : ""}
+      <div class="meta">${when(r.when)}${build ? ` · ${esc(r.agent)} · ${esc(r.model)}` : ""}${r.cost != null ? ` · ${money(r.cost)}` : ""}${can("admin") && r.by ? ` · by ${esc(r.by)}` : ""}${r.accepted ? " · signed off" : ""}</div></div>
+      <div class="row">${runPill(r)}${build ? `<a class="btn small" href="#trace/${esc(r.id)}">Steps</a>` : ""}</div></div>`).join("")}</div>
+    ${build ? `<p class="meta" style="margin-top:8px">Steps show every model request, tool call and check of an attempt.</p>` : ""}`;
+}
+
+function watch(j, run) {
+  let n = 0;
+  $("#pane").innerHTML = `<div class="card" style="max-width:720px"><p style="margin:0 0 6px"><span class="spin"></span> <b id="w-what">Starting…</b></p>
+      <p class="meta" id="w-n">You can leave this page; it carries on, and appears under the agent's History.</p>
+      ${can("builder") ? `<p style="margin:10px 0 0"><a href="#trace/${esc(run.id)}">Watch every step</a></p>` : ""}</div>`;
+  source = new EventSource(`/api/runs/${run.id}/events`);
+  source.onmessage = m => {
+    const e = JSON.parse(m.data);
+    const what = e.type === "queued" ? "Waiting for a free slot: it starts by itself" : e.type === "resumed" ? "Started again after a restart" : e.type === "preflight" ? (e.ok ? "Checked the model and the tools" : "The free checks failed")
+      : e.type === "tool_call" ? `Using ${toolInfo(e.tool)?.label || e.tool}` : e.type === "checks" ? (e.passed ? "The result passed its checks" : "A check sent the result back to fix it")
+      : e.type === "run_start" ? "Working" : null;
+    if (what && $("#w-what")) { $("#w-what").textContent = what; $("#w-n").textContent = `${++n} steps so far. You can leave this page; it carries on.`; }
+    if (e.type === "done") finish();
+  };
+  let finished = false;
+  const finish = () => { if (finished) return; finished = true; source?.close(); source = null;
+    setTimeout(() => { if (location.hash.startsWith(`#work/${j.id}`)) pageWork(j.id); }, 300); };
+  source.addEventListener("end", finish);
+  source.onerror = () => source?.close();
+}
+
+function partsCard(j) {
+  const name = j.part_name || "part", latest = {}, tries = {};
+  j.parts.forEach(p => { latest[p.key] = p; (tries[p.key] ||= []).push(p); });
+  if (!Object.keys(latest).length) return "";
+  return `<div class="card"><h2>${esc(plural(name)).replace(/^./, c => c.toUpperCase())}</h2>
+    <p class="hint">Each ${esc(name)} is built on its own and every attempt is kept. Accept the attempt that is right; retry one that failed.</p>
+    <table><tr><th>${esc(name)}</th><th>latest attempt</th><th>attempts</th><th>accepted</th><th></th></tr>
+    ${Object.entries(latest).map(([key, p]) => { const acc = tries[key].find(x => x.accepted);
+      return `<tr><td><b>${esc(key)}</b></td><td><span class="pill ${p.status === "ok" ? "ok" : "bad"}">${esc(p.status)}</span></td><td>${tries[key].length}</td>
+        <td>${acc ? `<span class="pill ok">attempt ${tries[key].indexOf(acc) + 1}</span>${acc.accepted_by ? ` <span class="muted small">by ${esc(acc.accepted_by)}</span>` : ""}` : `<span class="muted">not yet</span>`}</td>
+        <td style="white-space:nowrap">${p.status === "ok" && !p.accepted ? `<button class="btn small" data-accept="${p.id}">Accept</button>` : ""}${p.accepted ? `<button class="btn small" data-unaccept="${p.id}">Undo</button>` : ""}
+          ${p.status !== "ok" ? `<button class="btn small primary" data-retry="${esc(key)}">Retry</button>` : ""}</td></tr>
+        <tr><td colspan="5" style="border-top:0;padding-top:0"><details><summary class="muted small">${p.status === "ok" ? "what it produced" : "why it failed"}</summary>
+          ${p.status === "ok" ? `<pre>${esc(p.output?.sql || p.output?.code || JSON.stringify(p.output, null, 2))}</pre>` : `<pre>${esc(p.error || "")}</pre>`}</details></td></tr>`; }).join("")}</table></div>`;
+}
+function wireParts(j) {
+  $$("[data-accept],[data-unaccept]").forEach(b => b.onclick = async () => {
+    try { await post(`/api/jobs/${j.id}/parts/${b.dataset.accept || b.dataset.unaccept}/accept`, {accepted: !!b.dataset.accept}); pageWork(j.id); } catch (e) { toast(e.message); }
+  });
+  $$("[data-retry]").forEach(b => b.onclick = () => {
+    const p = [...j.parts].reverse().find(x => x.key === b.dataset.retry), r = j.runs.find(x => x.id === p.run_id);
+    askChange(j, AGENTS.find(x => x.name === (r?.agent || j.agent)) || {name: j.agent}, r || j.runs[j.runs.length - 1],
+      `Build only the ${j.part_name || "part"} ${p.key} again; keep the others as they are. The last attempt failed: ${(p.error || "").slice(0, 300)}`);
+  });
+}
+
+function renderOutput(out, files) {
+  if (out.citations?.length || out.answered === false) return renderCited(out);
+  let html = "";
+  for (const [name, text] of Object.entries(files || {})) {
+    if (name.endsWith(".csv")) continue;
+    html += `<div class="card"><div class="spread"><h2>${esc(name)}</h2><button class="btn small" data-copy="${esc(name)}">Copy</button></div><pre>${esc(text)}</pre></div>`;
+  }
+  if (out.rows?.length) html += `<div class="card"><h2>Rows</h2><table><tr>${Object.keys(out.rows[0]).map(k => `<th>${esc(k)}</th>`).join("")}</tr>${out.rows.map(r => `<tr>${Object.values(r).map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  if (out.columns?.length) {
+    const counts = {}; out.columns.forEach(c => counts[c.status] = (counts[c.status] || 0) + 1);
+    html += `<div class="card"><h2>Columns <span class="small muted">${Object.entries(counts).map(([k, v]) => `${v} ${esc(k)}`).join(" · ")}</span></h2>
+      <details><summary class="muted small">show all ${out.columns.length}</summary><table><tr><th>column</th><th>status</th><th>note</th></tr>
+      ${out.columns.map(c => `<tr><td>${esc(c.target_column)}</td><td>${esc(c.status)}</td><td>${esc(c.note || "")}</td></tr>`).join("")}</table></details></div>`;
+  }
+  if (out.open_questions?.length) html += `<div class="card"><h2>Open questions</h2><ul>${out.open_questions.map(q => `<li>${esc(q)}</li>`).join("")}</ul></div>`;
+  if (out.answer && !files?.["answer.md"]) html += `<div class="card"><pre>${esc(out.answer)}</pre></div>`;
+  setTimeout(() => $$("[data-copy]").forEach(b => b.onclick = () => navigator.clipboard?.writeText(files[b.dataset.copy]).then(() => b.textContent = "Copied")));
+  return html || `<div class="card"><pre>${esc(JSON.stringify(out, null, 2))}</pre></div>`;
+}
+
+function renderCited(out) {
+  const answer = esc(out.answer).replace(/\[(\d+)\]/g, (m, n) => `<a class="cite" href="#src-${n}" title="${esc(out.citations[n - 1]?.document || "")}">[${n}]</a>`)
+    .split(/\n\s*\n/).map(p => `<p>${p.replace(/\n/g, "<br>")}</p>`).join("");
+  const badge = !out.answered ? `<span class="pill bad">The sources don't answer this</span>`
+    : out.open_questions?.length ? `<span class="pill warn">Partly answered</span>` : `<span class="pill ok">Answered from the sources</span>`;
+  const docs = new Set(out.citations.map(c => c.document)).size;
+  return `<div class="card"><div class="spread"><h2>Answer</h2>${badge}</div><div class="cited">${answer}</div>
+      <p class="muted small">${count(out.citations.length, "citation")} from ${count(docs, "document")}; each was checked: the passage was retrieved in this run and the quote is in it word for word.</p></div>
+    ${out.citations.length ? `<div class="card"><h2>Sources</h2>${out.citations.map((c, i) => `<div class="source" id="src-${i + 1}">
+      <div><b>[${i + 1}]</b> <span class="mono small">${esc(c.document)}</span>${c.page != null ? ` <span class="pill">page ${esc(c.page)}</span>` : ""}</div>
+      <blockquote>“${esc(c.quote)}”</blockquote></div>`).join("")}</div>` : ""}
+    ${out.open_questions?.length ? `<div class="card"><h2>Not in the sources</h2><ul>${out.open_questions.map(g => `<li>${esc(g)}</li>`).join("")}</ul></div>` : ""}`;
+}
+
+function argSummary(args) {
+  return Object.entries(args || {}).map(([k, v]) => {
+    if (Array.isArray(v)) v = v.length > 4 ? `[${v.length} items]` : JSON.stringify(v);
+    else if (typeof v === "object" && v) v = "{…}";
+    else { v = String(v); if (v.length > 140) v = v.slice(0, 140) + "…"; }
+    return `${k}: ${v}`;
+  }).join(" · ");
+}
+async function pageTrace(id) {
+  const [agent] = id.split("/");
+  const nothing = () => $("#main").innerHTML = `<a class="back" href="#agents">← Agents</a><div class="card"><h2>There's nothing here</h2><p class="muted">These steps don't exist, or they aren't yours.</p></div>`;
+  let meta;
+  try { meta = await api(`/api/runs/${id}/input`); } catch (e) { if (e.message !== STALE) nothing(); return; }
+  $("#main").innerHTML = `${meta.job ? `<a class="back" href="#work/${esc(meta.job)}/attempts">← The work</a>` : `<a class="back" href="#agent/${esc(agent)}">← ${esc(agent)}</a>`}
+    <div class="head"><div><h1>Steps <span class="pill info" id="state">running</span></h1><p class="meta" id="facts">${esc(agent)} · ${esc(meta.model || "")}</p></div>
+      ${can("admin") ? `<a class="btn" href="#system/debug/${esc(id)}">Its files</a>` : ""}</div>
+    <div class="timeline" id="tl"></div><p class="meta" id="working" style="margin-top:8px"><span class="spin"></span> Working…</p>`;
+  const tl = $("#tl"), rows = {};
+  let tools = 0, retries = 0, t0 = null, reqs = 0, cost = null, secs = 0;
+  const facts = () => $("#facts").textContent = [agent, meta.model, count(reqs, "model request"), count(tools, "tool call"), retries ? `${retries} sent back by checks` : null, cost, `${secs} s`].filter(Boolean).join(" · ");
+  const add = (cls, html, depth = 1) => { const d = document.createElement("div"); d.className = `ev ${cls} d${Math.min(Math.max(depth, 1), 3)}`; d.innerHTML = html; tl.appendChild(d); return d; };
+  const line = (icon, what, right = "") => `<div class="r2"><div class="w"><span class="icon">${icon}</span><span>${what}</span></div><span class="muted small">${right}</span></div>`;
+  let heard = false;
+  const handle = e => {
+    heard = true;
+    t0 = t0 ?? e.t;
+    switch (e.type) {
+      case "started": add("", line("▶", `Started with <b>${esc(e.model)}</b>${e.files?.length ? ` · files: ${e.files.map(esc).join(", ")}` : ""}`, e.limits?.cost_usd && e.limits.cost_usd !== "None" ? `stops at $${esc(e.limits.cost_usd)}` : "")); break;
+      case "queued": add("warn", line("⏳", `Waiting for a free slot: ${e.running} are already going. It starts by itself.`)); break;
+      case "resumed": add("warn", line("↻", "The Studio restarted while this was waiting, and started it again")); break;
+      case "preflight": add(e.ok ? "ok" : "bad", line(e.ok ? "✓" : "✗", `Free check of key, model and tools ${e.ok ? "passed" : "failed: nothing was sent to the model"}`) + `<ul>${e.lines.map(l => `<li>${esc(l)}</li>`).join("")}</ul>`); break;
+      case "run_start": add("", line(e.depth > 1 ? "↳" : "●", `${e.depth > 1 ? "Inner agent" : "Agent"} <b>${esc(e.agent)}</b> started`, esc(e.model)) + `<div class="args">tools: ${e.tools.map(esc).join(", ") || "none"} · checks: ${e.checks.map(esc).join(", ")}</div>`, e.depth); break;
+      case "tool_call": tools++; rows[e.id] = add("", line(`<span class="spin"></span>`, `<b>${esc(toolInfo(e.tool)?.label || e.tool)}</b> <code class="muted">${esc(e.tool)}</code>`, "") + `<div class="args">${esc(argSummary(e.args))}</div>`, e.depth); break;
+      case "tool_result": { const r = rows[e.id]; if (!r) break;
+        r.classList.add(e.ok ? "ok" : "bad"); r.querySelector(".icon").textContent = e.ok ? "✓" : "✗"; r.querySelector(".r2 > .muted").textContent = `${(e.ms / 1000).toFixed(1)} s`;
+        r.insertAdjacentHTML("beforeend", `<details><summary>what it returned</summary><pre>${esc(e.preview)}</pre></details>`); break; }
+      case "checks": if (!e.passed) retries++;
+        add(e.passed ? "ok" : "warn", e.passed ? line("✓", "Result passed all checks", count(e.checks.length, "check"))
+          : line("↺", "<b>Result failed a check</b>: sent back to the model with the reason") + `<ul>${e.issues.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`, e.depth); break;
+      case "run_end": reqs += e.requests; add("", line("■", `${e.depth > 1 ? "Inner agent" : "Agent"} <b>${esc(e.agent)}</b> finished`, `${e.requests} requests · ${money(e.cost)} · ${e.seconds} s`), e.depth); break;
+      case "tool_blocked": add("warn", line("⚠", `<b>${esc(e.tool)}</b> of ${esc(PARTS.servers?.[e.server] || e.server)} was not offered to the model`) + `<div class="args">${esc(e.reason)}</div>`, e.depth); break;
+      case "run_failed": add("bad", line("✗", `<b>${esc(e.agent)}</b> stopped`, `${e.seconds} s`) + `<div class="args">${esc(e.error)}</div>`, e.depth); break;
+      case "done": { $("#working").style.display = "none";
+        const status = e.status || (e.declined ? "declined" : e.ok ? "ok" : "failed"), [cls, label] = STATUS[status] || ["bad", status];
+        $("#state").className = "pill " + cls; $("#state").textContent = label;
+        if (e.total) { reqs = e.total.requests; cost = money(e.total.cost); } else cost = e.cost != null ? money(e.cost) : null;
+        if (!e.ok && e.error) add("bad", line("✗", "It stopped") + `<div class="args">${esc(e.error)}</div>`);
+        break; }
+    }
+    secs = Math.round(e.t - t0); facts();
+  };
+  source = new EventSource(`/api/runs/${id}/events`);
+  source.onmessage = m => handle(JSON.parse(m.data));
+  source.addEventListener("end", () => { source.close(); if ($("#state")?.textContent === "running") { $("#working").style.display = "none"; $("#state").textContent = "incomplete"; } });
+  source.onerror = () => { source.close(); if (!heard) nothing(); };
+}
+
+async function pagePacks() {
+  const skills = await api("/api/skills");
+  const packs = PARTS.packs.filter(p => owns(p.name));
+  $("#main").innerHTML = `<div class="head"><div><h1>Packs</h1><p class="lead">A pack is one domain's agents and the skills they share. Its owners decide what joins it; changes go through their review.</p></div></div>
+    ${packs.length ? `<div class="card"><table><tr><th>Pack</th><th>Agents</th><th>Skills</th><th>Version</th></tr>${packs.map(p => `<tr><td><a href="#pack/${esc(p.name)}"><b>${esc(p.label)}</b></a><div class="meta">${esc(p.description || "")}</div></td>
+      <td>${AGENTS.filter(a => a.pack === p.name).length}</td><td>${skills.filter(k => k.pack === p.name).length}</td><td class="mono small">${esc(p.version || "")}</td></tr>`).join("")}</table></div>`
+      : `<div class="card muted">You don't own a pack.</div>`}`;
+}
+function skillDialog(k, {homes = [["", "This Studio"]], home = "", onSaved = () => {}} = {}) {
+  const ro = !k.isNew && !k.editable, where = p => p ? `the ${packLabel(p)} pack` : "this Studio";
+  dialog(`<h2>${k.isNew ? "Write a new skill" : esc(k.name)} ${k.pack ? `<span class="pill info">${esc(packLabel(k.pack))} pack</span>` : ""}</h2>
+    ${k.pack && !k.isNew ? `<p class="hint">${ro ? `It comes with ${where(k.pack)}; its owners change it.` : `It belongs to ${where(k.pack)}: saving changes it for every agent that uses it.`}</p>` : ""}
+    ${k.isNew && homes.length > 1 ? `<label class="f">Save in</label><select id="k-home">${homes.map(([v, l]) => `<option value="${esc(v)}" ${v === home ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      <p class="hint">A pack's skill is shared with its agents and changed by its owners; the Studio's own is for anyone who builds agents here.</p>` : ""}
+    ${k.isNew ? `<label class="f">Name</label><input id="k-name" placeholder="e.g. contractor-advances"><p class="hint">Lower-case words joined by dashes.</p>` : ""}
+    <label class="f">When it applies</label><input id="k-desc" value="${esc(k.description)}" ${ro ? "disabled" : ""} placeholder="e.g. Advances to contractors adjusted within the period the contract allows">
+    <p class="hint">One sentence: all the model sees before deciding to read it.</p>
+    <label class="f">The procedure</label><textarea id="k-text" rows="12" ${ro ? "disabled" : ""} placeholder="1. Find the limit: ...\n2. Select the records: ...\n3. Test each one: ...\n4. Report: ...">${esc(k.text)}</textarea>
+    <p class="hint">As you'd brief a new colleague: numbered steps, where each threshold is found, what counts as an exception. Never the answers to your test cases.</p>
+    ${(k.scripts || []).length ? `<p class="meta">Runs ${k.scripts.map(x => `<span class="mono">${esc(x.name)}</span>`).join(", ")} for its figures, so they never depend on the model. Its scripts are the pack's code: developers change them.</p>` : ""}
+    ${k.used_by?.length ? `<p class="meta">Used by ${k.used_by.map(esc).join(", ")}. Changing it means they need their tests again.</p>` : ""}
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      ${!ro && !k.isNew && !k.used_by?.length && !(k.scripts || []).length ? `<button class="btn" id="k-remove" style="margin-right:auto">Remove</button>` : ""}
+      <button class="btn" data-close>${ro ? "Close" : "Cancel"}</button>${ro ? "" : `<button class="btn primary" id="k-save">${k.isNew ? "Save" : "Save changes"}</button>`}</div>`, close => {
+    if ($("#k-remove")) $("#k-remove").onclick = async () => {
+      if (!confirm(`Remove the skill ${k.name} from ${where(k.pack)}?`)) return;
+      try { await post(`/api/skills/${encodeURIComponent(k.name)}/delete`, {pack: k.pack || ""}); close(); done("Skill removed."); await onSaved(null); }
+      catch (e) { toast(e.message); }
+    };
+    if (!$("#k-save")) return;
+    $("#k-save").onclick = async () => {
+      const name = k.isNew ? $("#k-name").value.trim() : k.name, pack = k.isNew ? ($("#k-home")?.value ?? home) : (k.pack || "");
+      $("#k-save").disabled = true;
+      try {
+        await post("/api/skills/save", {name, description: $("#k-desc").value.trim(), text: $("#k-text").value, overwrite: !k.isNew, pack});
+        close(); done(k.isNew ? `Skill saved in ${where(pack)}.` : "Skill saved."); await onSaved(name);
+      } catch (e) { toast(e.message); $("#k-save").disabled = false; }
+    };
+  });
+}
+
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+async function metricsTab(a, days = 30) {
+  const pane = $("#pane");
+  pane.innerHTML = `<div class="card"><p class="meta">Loading…</p></div>`;
+  let m, sig;
+  try { [m, sig] = await Promise.all([api(`/api/agents/${encodeURIComponent(a.name)}/metrics?days=${days}`),
+                                      can("admin") ? api(`/api/signals?agent=${encodeURIComponent(a.name)}`).catch(() => null) : null]); }
+  catch (e) { pane.innerHTML = `<div class="card"><p class="status bad">${esc(e.message)}</p></div>`; return; }
+  if (!$("#pane") || $("#pane") !== pane) return;
+  const pct = r => r == null ? "–" : `${Math.round(r * 100)}%`;
+  const secs = s => s == null ? "–" : s < 60 ? `${s.toFixed(1)} s` : `${(s / 60).toFixed(1)} min`;
+  const t = m.totals;
+  const kpi = (h, v, d) => `<div class="kpi"><h3>${h}</h3><div style="font-size:1.4em;font-weight:600">${v}</div><div class="meta">${d}</div></div>`;
+  const row = (label, x, extra = "") => `<tr><td>${label}</td><td>${x.runs}</td><td>${pct(x.acceptance_rate)}</td><td>${pct(x.decline_rate)}</td><td>${pct(x.failure_rate)}</td>
+      <td>${x.cost == null ? "–" : money(x.cost)}</td><td>${secs(x.seconds_p50)} / ${secs(x.seconds_p95)}</td><td>${x.requests_per_run ?? "–"}</td>
+      <td>${x.check_retries}</td><td>${x.tool_errors ? `<span class="pill bad">${x.tool_errors}</span>` : "0"}</td>${extra}</tr>`;
+  const head = extra => `<tr><th></th><th>Runs</th><th>Accepted</th><th>Declined</th><th>Failed</th><th>Cost</th><th>Time p50 / p95</th><th>Requests per run</th><th>Check retries</th><th>Tool errors</th>${extra}</tr>`;
+  const days_ = m.by_day.filter(d => d.runs);
+  const peak = Math.max(1, ...m.by_day.map(d => d.runs));
+  const signals = sig?.signals?.filter(x => x.agent === a.name) || [];
+  pane.innerHTML = `<div class="spread" style="margin-bottom:8px"><p class="meta">Work runs of the last <select id="mdays" style="width:auto;display:inline-block;margin:0 4px;padding:2px 6px">${[7, 30, 90].map(d => `<option ${d === days ? "selected" : ""}>${d}</option>`).join("")}</select> days, everyone's; test case runs count in the evaluation pass rate instead${m.evaluation_runs ? ` (${count(m.evaluation_runs, "test case run")} left out)` : ""}.</p></div>
+    ${signals.length ? `<div class="card">${signals.map(x => `<p><span class="pill ${x.severity === "critical" ? "bad" : "warn"}">${esc(x.severity)}</span> ${esc(x.message)}</p>`).join("")}</div>` : ""}
+    <div class="kpis">${kpi("Runs", t.runs, `${t.ok} done · ${t.partial} partly · ${t.declined} declined · ${t.failed} failed`)}
+      ${kpi("Accepted", pct(t.acceptance_rate), `${t.accepted} of ${t.ok + t.partial} results`)}
+      ${kpi("Cost", t.cost == null ? "–" : money(t.cost), t.cost_per_run == null ? "no priced runs" : `${money(t.cost_per_run)} a run${t.cost_estimated ? ` · ${t.cost_estimated} at the cap` : ""}`)}
+      ${kpi("Time", secs(t.seconds_p50), `typical · ${secs(t.seconds_p95)} for the slowest 5%`)}
+      ${kpi("Check retries", t.check_retries, t.check_retries_per_run == null ? "no runs" : `${t.check_retries_per_run} a run`)}
+      ${kpi("Tool errors", t.tool_errors, t.callback_failures ? `${count(t.callback_failures, "result")} not delivered` : "every result delivered")}</div>
+    <div class="card"><h2>By day</h2>${days_.length ? `<div style="display:flex;align-items:flex-end;gap:2px;height:80px">${m.by_day.map(d => `<div title="${esc(d.day)}: ${count(d.runs, "run")}, ${d.failed} failed" style="flex:1;background:var(--${d.failed ? "warn" : "sub"}-bg);height:${Math.max(2, d.runs / peak * 100)}%"></div>`).join("")}</div>
+      <p class="meta">${esc(m.by_day[0].day)} to ${esc(m.by_day[m.by_day.length - 1].day)}</p>` : `<p class="muted small">No runs in these days.</p>`}</div>
+    <div class="card"><h2>By version</h2><p class="hint">A version changes when the agent's instructions, tools, checks, skills or model change.</p>
+      ${m.by_version.length ? `<table>${head("<th>Test cases passed</th><th>First run</th>")}${m.by_version.map(v => row(`<span class="mono">${esc((v.version || "unknown").slice(0, 7))}</span>`, v,
+        `<td>${v.evaluation ? `${v.evaluation.cases_passed} of ${v.evaluation.cases}` : `<span class="muted">not evaluated</span>`}</td><td class="muted small">${when(v.first_seen)}</td>`)).join("")}</table>` : `<p class="muted small">No runs in these days.</p>`}</div>
+    <div class="card"><h2>By the model that answered</h2><p class="hint">What actually answered: behind a gateway's default this can change without the agent changing.</p>
+      ${m.by_served.length ? `<table>${head("<th>Last run</th>")}${m.by_served.map(v => row(`<code>${esc(v.served || "unknown")}</code>`, v, `<td class="muted small">${when(v.last_seen)}</td>`)).join("")}</table>` : `<p class="muted small">No runs in these days.</p>`}</div>`;
+  $("#mdays").onchange = () => metricsTab(a, +$("#mdays").value);
+}
+
+async function deploymentTab(a) {
+  const pane = $("#pane");
+  pane.innerHTML = `<div class="card"><p class="meta">Loading…</p></div>`;
+  const list = await api(`/api/agents/${encodeURIComponent(a.name)}/schedules`);
+  const certified = a.trust?.status === "certified", own = a.raw.model || "test";
+  const LAST = {started: "started", ok: "done", partial: "partly done", declined: "declined", failed: "failed", interrupted: "interrupted", skipped: "skipped"};
+  const card = x => `<div class="card"><div class="spread"><div><b>${esc(x.name)}</b> ${x.enabled ? `<span class="pill ok">On</span>` : `<span class="pill">Paused</span>`}
+      <div class="meta">${esc(x.when)} · ${x.model === "test" ? "free test model" : esc(x.model)} · ${count(x.files, "file")} · made by ${esc(x.by)}</div></div>
+      <div class="row">${x.mine || can("admin") ? `<button class="btn small" data-switch="${esc(x.id)}" data-on="${x.enabled ? 0 : 1}">${x.enabled ? "Pause" : "Resume"}</button>` : ""}
+        ${x.mine ? `<button class="btn small" data-edit="${esc(x.id)}">Change</button>` : ""}${x.mine || can("admin") ? `<button class="btn small" data-del="${esc(x.id)}">Remove</button>` : ""}</div></div>
+    <p class="small" style="margin:8px 0 4px">“${esc(x.request)}”</p>
+    <p class="meta">${x.enabled && x.next_at ? `Next: ${when(x.next_at)}` : "Not scheduled while paused"}${x.last_at ? ` · Last: ${when(x.last_at)}, ${esc(LAST[x.last_status] || x.last_status || "")}` : " · Hasn't run yet"}
+      ${x.last_job && (x.mine || can("admin")) ? ` · <a href="#work/${esc(x.last_job)}">open its work</a>` : ""}</p>
+    ${x.last_note ? `<p class="small" style="color:var(--warn);margin:4px 0 0">${esc(x.last_note)}</p>` : ""}</div>`;
+  pane.innerHTML = `<div class="card"><div class="spread"><div><h2>Schedules</h2><p class="hint" style="margin:0">Start this agent on its own: same request, files and model each time. Each run is a piece of work in its maker's My work, reviewed and signed off as usual.</p></div>
+      ${a.takes_request && !a.error ? `<button class="btn primary small" id="sched-new">+ New schedule</button>` : ""}</div>
+      ${!a.takes_request ? `<p class="meta" style="margin-top:8px">It takes structured input, so it isn't scheduled on its own; schedule the agent that uses it.</p>` : ""}
+      ${own !== "test" && !certified ? `<p class="small" style="color:var(--warn);margin-top:8px">On its own model (${esc(own)}) a schedule needs the agent Certified first, so a change never runs unattended untested; until then, schedules run on the free test model only.</p>` : ""}
+      <p class="meta" style="margin-top:8px">Before each run: the free checks of key, model and tools, and the daily spending limit. Three failures in a row pause a schedule. Schedules run while the Studio runs; a time missed while it was off runs once when it is back.</p></div>
+    ${list.length ? list.map(card).join("") : `<div class="card muted">No schedules yet.</div>`}`;
+  const again = () => deploymentTab(a);
+  if ($("#sched-new")) $("#sched-new").onclick = () => scheduleDialog(a, null, again);
+  $$("[data-edit]", pane).forEach(b => b.onclick = () => scheduleDialog(a, list.find(x => x.id === b.dataset.edit), again));
+  $$("[data-switch]", pane).forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await post(`/api/schedules/${b.dataset.switch}/switch`, {enabled: b.dataset.on === "1"}); done(b.dataset.on === "1" ? "Resumed." : "Paused."); again(); }
+    catch (e) { toast(e.message); b.disabled = false; }
+  });
+  $$("[data-del]", pane).forEach(b => b.onclick = async () => {
+    const x = list.find(y => y.id === b.dataset.del);
+    if (!confirm(`Remove the schedule “${x.name}”? Work it already made stays.`)) return;
+    try { await post(`/api/schedules/${x.id}/delete`, {}); done("Schedule removed."); again(); } catch (e) { toast(e.message); }
+  });
+}
+function scheduleDialog(a, x, onSaved) {
+  const own = a.raw.model || "test", certified = a.trust?.status === "certified";
+  const f = x ? {...x} : {name: "", request: "", every: "weekdays", at: "09:00", day: 0, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata",
+    model: own !== "test" && certified ? own : "test", uploads: []};
+  const dayField = () => f.every === "week" ? `<label class="f">On</label><select id="s-day">${WEEKDAYS.map((d, i) => `<option value="${i}" ${+f.day === i ? "selected" : ""}>${d}</option>`).join("")}</select>`
+    : f.every === "month" ? `<label class="f">Day of the month</label><select id="s-day">${Array.from({length: 28}, (_, i) => `<option ${+f.day === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select><p class="hint">Up to 28, so every month has it.</p>`
+    : f.every === "hours" ? `<label class="f">Every</label><select id="s-day">${[1, 2, 3, 4, 6, 8, 12].map(h => `<option value="${h}" ${+f.day === h ? "selected" : ""}>${h} hour${h > 1 ? "s" : ""}</option>`).join("")}</select>` : "";
+  dialog(`<h2>${x ? "Change the schedule" : "New schedule"}</h2>
+    <label class="f">Name</label><input id="s-name" maxlength="120" value="${esc(f.name)}" placeholder="e.g. Weekly summary"><p class="hint">Names the work each run makes, with its date.</p>
+    <label class="f">What it should do each time</label><textarea id="s-req" rows="4" placeholder="${esc(a.raw.example || "The request, as you'd type it on the Start page")}">${esc(f.request)}</textarea>
+    <label class="f">Files</label><input type="file" id="s-files" multiple><p class="hint">${x && x.files ? `It keeps its ${count(x.files, "file")} unless you choose others. ` : ""}Every run gets the same files.</p>
+    <div class="grid2"><div><label class="f">How often</label><select id="s-every">${[["day", "Every day"], ["weekdays", "Every weekday"], ["week", "Every week"], ["month", "Every month"], ["hours", "Every few hours"]]
+      .map(([k, l]) => `<option value="${k}" ${f.every === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div><label class="f">${f.every === "hours" ? "Starting at" : "At"}</label><input id="s-at" type="time" value="${esc(f.at)}"></div></div>
+    <div id="s-dayf">${dayField()}</div>
+    <label class="f">Time zone</label><input id="s-tz" value="${esc(f.tz)}"><p class="hint">e.g. Asia/Kolkata, Europe/London, UTC.</p>
+    <label class="f">Model</label><select id="s-model"><option value="${esc(own)}" ${f.model === own ? "selected" : ""} ${own !== "test" && !certified ? "disabled" : ""}>${esc(own)}${own === "test" ? "" : certified ? " (its own)" : " (needs the agent Certified)"}</option>
+      ${own !== "test" ? `<option value="test" ${f.model === "test" ? "selected" : ""}>test: free, made-up answers (a rehearsal)</option>` : ""}</select>
+    <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-close>Cancel</button><button class="btn primary" id="s-save">${x ? "Save changes" : "Create schedule"}</button></div>`, close => {
+    const keep = () => { f.name = $("#s-name").value; f.request = $("#s-req").value; f.at = $("#s-at").value; f.tz = $("#s-tz").value; f.model = $("#s-model").value; if ($("#s-day")) f.day = +$("#s-day").value; };
+    $("#s-every").onchange = e => { keep(); f.every = e.target.value; f.day = {week: 0, month: 1, hours: 4}[f.every] ?? 0; $("#s-dayf").innerHTML = dayField(); };
+    $("#s-save").onclick = async () => {
+      keep(); $("#s-save").disabled = true;
+      try {
+        let uploads = f.uploads || [];
+        const chosen = [...$("#s-files").files];
+        if (chosen.length) { uploads = []; for (const file of chosen) { const fd = new FormData(); fd.append("file", file); uploads.push((await api("/api/upload", {method: "POST", body: fd})).id); } }
+        const saved = await post(`/api/agents/${encodeURIComponent(a.name)}/schedules/save`, {id: x?.id, name: f.name, request: f.request, uploads, model: f.model,
+          every: f.every, at: f.at, day: f.day, tz: f.tz, enabled: x ? x.enabled : true});
+        close(); done(`Saved: ${saved.when}.`); onSaved();
+      } catch (e) { toast(e.message); $("#s-save").disabled = false; }
+    };
+  });
+}
+
+async function pagePack(name, tab) {
+  const p = PARTS.packs.find(x => x.name === name);
+  if (!p || !owns(name)) return go("packs");
+  const skills = (await api("/api/skills")).filter(k => k.pack === name), agents = AGENTS.filter(a => a.pack === name);
+  tab = tab === "agents" ? "agents" : "skills";
+  $("#main").innerHTML = `<a class="back" href="#packs">← Packs</a><div class="head"><div><h1>${esc(p.label)} pack</h1><p class="lead">${esc(p.description || "")}</p></div></div>
+    <div class="tabs">${[["skills", `Skills (${skills.length})`], ["agents", `Agents (${agents.length})`]].map(([k, l]) => `<a href="#pack/${esc(name)}${k === "skills" ? "" : "/agents"}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</div>
+    ${tab === "agents" ? `<div class="rows">${agents.map(a => `<a class="r" href="#agent/${esc(a.name)}"><div><b>${esc(titleOf(a))}</b><div class="meta mono">${esc(a.name)}</div></div>${trustPill(a)}</a>`).join("")}</div>`
+      : `<div class="spread" style="margin-bottom:8px"><p class="hint" style="margin:0">The procedures this pack's agents follow, written by the people who do the work.</p><button class="btn small primary" id="newskill">+ Write a skill for this pack</button></div>`
+      + skills.map(k => `<div class="card"><div class="spread"><div><b>${esc(k.name)}</b><div class="meta">${esc(k.description)}</div></div><div class="row"><span class="meta mono">v ${esc(k.version)}</span><button class="btn small" data-skill="${esc(k.ref)}">${k.editable ? "Open" : "Read"}</button></div></div>
+        <p class="meta" style="margin-top:6px">${k.used_by.length ? `Used by ${k.used_by.map(n => `<a href="#agent/${esc(n)}">${esc(n)}</a>`).join(", ")}` : "Not used yet"}${(k.scripts || []).length ? ` · runs ${k.scripts.map(s => `<span class="mono">${esc(s.name)}</span>`).join(", ")}` : ""}</p>
+        <details class="more"><summary>The procedure</summary><pre>${esc(k.text)}</pre></details></div>`).join("") || `<div class="card muted">No skills yet.</div>`}
+    <p class="meta">Saved in <span class="mono">packs/${esc(name)}/skills</span>, and recorded in Activity. A skill's scripts are the pack's code: they change through a reviewed change to it.</p>`;
+  const again = () => pagePack(name, tab);
+  if ($("#newskill")) $("#newskill").onclick = () => skillDialog({name: "", description: "", text: "", editable: true, used_by: [], isNew: true, pack: name},
+    {homes: [[name, `The ${p.label} pack`]], home: name, onSaved: again});
+  $$("[data-skill]").forEach(b => b.onclick = () => skillDialog(skills.find(k => k.ref === b.dataset.skill), {onSaved: again}));
+}
+
+const KIND_NAME = {mcp: "MCP server", openapi: "REST API"};
+const readPill = t => t.read_only === true ? `<span class="pill ok">only reads</span>` : t.read_only === false ? `<span class="pill bad">changes things</span>` : `<span class="pill">doesn't say if it changes things</span>`;
+const schemaArgs = s => Object.entries(s?.properties || {}).map(([k, v]) => `${k}${(s.required || []).includes(k) ? "" : "?"}: ${v.type || (v.properties ? "object" : "any")}`).join(", ");
+const exampleArgs = s => Object.fromEntries((s?.required || []).map(k => { const t = s.properties?.[k]?.type; return [k, t === "integer" || t === "number" ? 1 : t === "boolean" ? false : t === "array" ? [] : t === "object" ? {} : ""]; }));
+
+async function pageTools(tab) {
+  tab = ["approved", "knowledge"].includes(tab) ? tab : "sources";
+  const list = tab === "sources" ? await api("/api/servers") : null;
+  const nk = allTools().filter(isKnowledge).length, n = allTools().length - nk;
+  $("#main").innerHTML = `<div class="head"><div><h1>Tools</h1><p class="lead">What agents can use. Connect a source, then approve each tool it offers; agents only ever pick approved tools.</p></div>
+      <a class="btn primary" href="#source/new">+ Add a source</a></div>
+    <div class="tabs">${[["sources", "Sources"], ["approved", `Approved tools (${n})`], ["knowledge", `Knowledge (${nk})`]].map(([k, l]) => `<a href="#tools${k === "sources" ? "" : "/" + k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</div>
+    ${tab === "sources" ? `<div class="card"><table><tr><th>Source</th><th>Kind</th><th>Approved</th><th>Last look</th></tr>
+      ${list.map(s => `<tr><td><a href="#source/${esc(s.name)}"><b>${esc(s.label)}</b></a> <span class="meta mono">${esc(s.name)}</span></td><td class="small">${s.built_in ? "built in" : s.address?.startsWith("OpenAPI") ? "REST API" : "MCP server"}</td>
+        <td>${s.tools.length} ${s.tools.some(t => !t.pinned) ? `<span class="pill bad">${s.tools.filter(t => !t.pinned).length} not pinned</span>` : ""}</td>
+        <td class="small">${s.missing.length ? `<span class="pill bad">needs ${esc(s.missing.join(", "))}</span>` : s.listed ? `${s.listed} offered${s.checked ? ` · ${when(s.checked)}` : ""}` : `<span class="muted">not looked at yet</span>`}</td></tr>`).join("")}</table>
+      <p class="meta" style="margin-top:8px">“Built in” sources run inside the Studio; they are set up by a developer in <span class="mono">servers.yaml</span>, not here.</p></div>`
+    : approvedTools(tab === "knowledge")}`;
+  $$("#tq").forEach(q => q.oninput = () => { const v = q.value.toLowerCase(); $$(".tool-row").forEach(r => r.style.display = !v || r.dataset.s.includes(v) ? "" : "none");
+    $$(".tgroup").forEach(g => g.style.display = $$(".tool-row", g).some(r => r.style.display !== "none") ? "" : "none");
+    $("#tnone").style.display = $$(".tool-row").some(r => r.style.display !== "none") ? "none" : ""; });
+}
+function approvedTools(know) {
+  const usedBy = name => AGENTS.filter(a => (a.raw.tools || []).includes(name)).map(a => a.name);
+  return `<input id="tq" placeholder="${know ? "Search knowledge" : "Search tools"}" style="max-width:320px;margin-bottom:12px">
+    <div class="card muted" id="tnone" style="display:none">No approved tool matches.</div>
+    ${PARTS.tool_groups.map(g => ({...g, tools: g.tools.filter(x => isKnowledge(x) === !!know)})).filter(g => g.tools.length).map(g => `<div class="card tgroup"><h2>${esc(g.title)}${g.pack ? ` <span class="meta">· ${esc(packLabel(g.pack))} pack</span>` : ""}</h2>
+    ${g.tools.map(x => { const used = usedBy(x.name);
+      return `<div class="opt tool-row" style="grid-template-columns:1fr" data-s="${esc((x.label + " " + x.name + " " + (x.description || "")).toLowerCase())}"><div><div class="t">${esc(x.label)} <code class="muted small">${esc(x.name)}</code>
+        ${x.paid ? `<span class="pill warn">costs money</span>` : ""} ${x.available ? "" : `<span class="pill">${esc(x.unavailable || "not available")}</span>`}</div>
+        <div class="d">${esc(x.description || "")}</div>
+        <div class="meta">${[fromServer(x) ? esc(x.server_label) : "built in", ...(x.data || []).map(k => `data: ${esc(k)}`), x.runs ? `runs the agent ${esc(x.runs)}` : null,
+          used.length ? `used by ${used.map(nm => `<a href="#agent/${esc(nm)}">${esc(nm)}</a>`).join(", ")}` : "not used yet"].filter(Boolean).join(" · ")}</div></div></div>`; }).join("")}</div>`).join("")}`;
+}
+
+async function pageSource(name) {
+  if (name === "new") return pageNewSource();
+  $("#main").innerHTML = `<a class="back" href="#tools">← Tools</a><h1>${esc(name)}</h1><div class="card"><p class="muted"><span class="spin"></span> Listing its tools (free: none is called)…</p></div>`;
+  let look;
+  try { look = await post("/api/sources/look", {name}); } catch (e) { $("#main").innerHTML += `<div class="card"><b class="status bad">${esc(e.message)}</b></div>`; return; }
+  renderSource(look);
+}
+function renderSource(look) {
+  const tools = look.tools, kinds = Object.keys(PARTS.data_policy.classes);
+  const groupDefault = tools.find(t => t.group)?.group || look.label;
+  $("#main").innerHTML = `<a class="back" href="#tools">← Tools</a>
+    <div class="head"><div><h1>${esc(look.label)} <span class="meta mono">${esc(look.name)}</span></h1><p class="lead">${look.built_in ? "Built in" : esc(KIND_NAME[look.kind] || look.kind)} · <span class="mono">${esc(look.where)}</span></p></div>
+      <div class="row"><button class="btn" id="relook">Look again (free)</button>${tools.some(t => t.approved) || look.built_in ? "" : `<button class="btn" id="remove">Remove source</button>`}</div></div>
+    ${look.built_in ? `<div class="note">Built in: it runs inside the Studio, so developers set it up and approve its tools, in servers.yaml and tools.yaml. Here you can see what it offers.</div>` : ""}
+    ${!look.ok ? `<div class="card"><b class="status bad">${esc(look.detail || "could not list its tools")}</b></div>` : `
+    <div class="card"><div class="spread"><h2>What it offers</h2><span class="small muted">${esc(look.detail)}</span></div>
+      <p class="hint">Connecting a source approves nothing. Tick what agents may use, name it, and say what kind of data its results carry (that decides which models may see them once the data policy is enforced). Approving pins each ticked tool exactly as it is described now: if it changes later, it's blocked until someone looks again.</p>
+      <div class="row" style="margin:8px 0"><input id="filter" placeholder="Filter by name or description" style="max-width:320px">
+        <label class="small row" style="gap:4px"><input type="checkbox" id="onlyread" style="width:auto"> only tools that just read</label>
+        <span class="pill">${tools.length} offered</span><span class="pill ok">${tools.filter(t => t.approved).length} approved</span>
+        ${tools.some(t => t.changed) ? `<span class="pill bad">${tools.filter(t => t.changed).length} changed since approved</span>` : ""}</div>
+      <div id="tl">${tools.map((t, i) => `<div class="opt srctool" data-i="${i}" data-s="${esc((t.name + " " + t.description).toLowerCase())}" data-ro="${t.read_only === true}">
+        <input type="checkbox" class="pick" ${t.approved ? "checked" : ""}>
+        <div><div class="t">${esc(t.name)} ${readPill(t)} ${t.endpoint ? `<span class="mono small muted">${esc(t.endpoint)}</span>` : ""}
+            ${t.approved ? (t.changed ? `<span class="pill bad">changed since approved</span>` : t.pinned ? `<span class="pill ok">approved · pinned</span>` : `<span class="pill warn">approved, not pinned</span>`) : ""}
+            ${t.as ? `<span class="pill info" title="Another source has a tool called ${esc(t.name)}">agents call it ${esc(t.as)}</span>` : ""}
+            ${t.used_by.length ? `<span class="small muted">used by ${t.used_by.map(esc).join(", ")}</span>` : ""}</div>
+          ${t.clash ? `<div class="d" style="color:var(--warn)">${t.clash === "ours" ? "The Studio has" : `The ${esc(t.clash)} source has`} a tool called ${esc(t.name)} too: approved, this one is called ${esc(look.name)}_${esc(t.name)}.</div>` : ""}
+          <div class="d">${esc(t.description).slice(0, 600) || "<i>no description</i>"}</div>
+          <div class="d mono">inputs: ${esc(schemaArgs(t.input_schema)) || "none"}</div>
+          ${t.changed && t.before ? `<details class="d"><summary><b>What changed</b></summary>
+            <div class="grid2"><div><b>When approved</b><pre>${esc(t.before.description)}\n\ninputs: ${esc(schemaArgs(t.before.input_schema))}</pre></div>
+            <div><b>Now</b><pre>${esc(t.description)}\n\ninputs: ${esc(schemaArgs(t.input_schema))}</pre></div></div></details>` : ""}
+          <div class="row approve-fields" style="margin-top:6px;${t.approved ? "" : "display:none"}">
+            <input class="lbl" placeholder="Label people see" maxlength="80" value="${esc(t.label || "")}" style="max-width:280px">
+            <select class="kind" style="max-width:160px"><option value="">kind of data…</option>${kinds.map(k => `<option ${(t.data || [])[0] === k ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>
+            ${t.read_only !== true ? `<label class="small row" style="color:var(--bad);gap:4px"><input type="checkbox" class="ack" style="width:auto" ${t.approved ? "checked" : ""}> I understand it may change things</label>` : ""}
+            ${t.approved && t.pinned ? `<button class="btn small trybtn">Try it</button>` : ""}</div>
+          <div class="tryarea" style="display:none;margin-top:6px"><textarea class="args mono" rows="3">${esc(JSON.stringify(exampleArgs(t.input_schema)))}</textarea>
+            <div class="row" style="margin-top:4px"><button class="btn small primary runtry">Call it once</button><span class="small muted">calls the source for real, through its pin and size limit</span></div><pre class="tryout" style="display:none"></pre></div>
+        </div></div>`).join("")}</div>
+      <label class="f">Group for newly approved tools</label><input id="group" value="${esc(groupDefault)}" style="max-width:320px">
+      ${look.built_in ? "" : `<div class="row" style="margin-top:12px"><button class="btn primary" id="approve">Approve and pin</button><span class="small muted" id="apnote"></span></div>`}
+    </div>`}`;
+  $("#relook").onclick = () => pageSource(look.name);
+  if ($("#remove")) $("#remove").onclick = async () => { if (!confirm(`Remove the source ${look.name}?`)) return;
+    try { await post(`/api/sources/${encodeURIComponent(look.name)}/remove`, {}); done("Removed."); go("tools"); } catch (e) { toast(e.message); } };
+  if (!look.ok) return;
+  const rows = $$(".srctool");
+  const filter = () => { const q = $("#filter").value.toLowerCase(), ro = $("#onlyread").checked;
+    rows.forEach(r => r.style.display = (!q || r.dataset.s.includes(q)) && (!ro || r.dataset.ro === "true") ? "" : "none"); };
+  $("#filter").oninput = filter; $("#onlyread").onchange = filter;
+  const note = () => { if (!$("#apnote")) return; const n = rows.filter(r => $(".pick", r).checked).length, was = tools.filter(t => t.approved).length;
+    $("#apnote").textContent = `${n} ticked (${was} approved now).`; };
+  rows.forEach(r => {
+    const t = tools[+r.dataset.i];
+    $(".pick", r).onchange = e => { $(".approve-fields", r).style.display = e.target.checked ? "" : "none"; if (e.target.checked && !$(".lbl", r).value) $(".lbl", r).value = t.name; note(); };
+    const tb = $(".trybtn", r);
+    if (tb) tb.onclick = () => { const ar = $(".tryarea", r); ar.style.display = ar.style.display === "none" ? "" : "none"; };
+    const rt = $(".runtry", r);
+    if (rt) rt.onclick = async () => {
+      const out = $(".tryout", r); out.style.display = ""; out.textContent = "calling…";
+      try { const res = await post(`/api/sources/${encodeURIComponent(look.name)}/try`, {tool: t.name, args: JSON.parse($(".args", r).value || "{}")});
+        out.textContent = `${res.ms} ms\n\n${res.result}`; } catch (e) { out.textContent = e.message; }
+    };
+  });
+  note();
+  if (!$("#approve")) return;
+  $("#approve").onclick = async () => {
+    const chosen = {};
+    for (const r of rows) {
+      if (!$(".pick", r).checked) continue;
+      const t = tools[+r.dataset.i], kind = $(".kind", r).value;
+      if (!kind) { r.style.display = ""; $(".kind", r).focus(); return toast(`${t.name}: say what kind of data it returns`); }
+      if (t.read_only !== true && !$(".ack", r)?.checked) { r.style.display = ""; return toast(`${t.name} may change things: tick that you understand, or leave it out`); }
+      const label = $(".lbl", r).value.trim();
+      if (!label) { r.style.display = ""; $(".lbl", r).focus(); return toast(`${t.name}: give it a label people see`); }
+      chosen[t.name] = {label, data: kind, changes_ok: t.read_only !== true};
+    }
+    $("#approve").disabled = true;
+    try {
+      const res = await post(`/api/sources/${encodeURIComponent(look.name)}/approve`, {group: $("#group").value, tools: chosen});
+      done(`Approved and pinned. Added ${res.added.length}, changed ${res.updated.length}, withdrew ${res.removed.length}.`);
+      await load(); pageSource(look.name);
+    } catch (e) { toast(e.message); $("#approve").disabled = false; }
+  };
+}
+function pageNewSource() {
+  const f = {kind: "mcp-url", name: "", label: "", address: "", path: "", openapi: "", key_env: "", key_header: ""};
+  const field = (k, label, hint, ph = "") => `<label class="f">${label}</label><input data-k="${k}" value="${esc(f[k])}" placeholder="${esc(ph)}">${hint ? `<div class="hint">${hint}</div>` : ""}`;
+  const draw = () => {
+    $("#main").innerHTML = `<a class="back" href="#tools">← Tools</a><h1>Add a source</h1>
+      <p class="lead">A place tools come from. Adding it offers nothing to any agent: next you look at what it offers and approve tools one by one.</p>
+      <div class="card"><h2>1. What kind</h2>
+        ${[["mcp-url", "MCP server", "A server reached at a web address. Most tool vendors offer one."],
+           ["openapi", "REST API", "Any API with an OpenAPI description: each operation becomes a tool, with no code."]].map(([k, t, d]) =>
+          `<label class="radio ${f.kind === k ? "on" : ""}"><input type="radio" name="kind" value="${k}" ${f.kind === k ? "checked" : ""}><div><b>${t}</b><span>${d}</span></div></label>`).join("")}</div>
+      <div class="card"><h2>2. Where it is</h2><div class="grid2"><div>${field("name", "Name", "lower case, used in files and logs", "ledger")}</div><div>${field("label", "Label people see", "", "Ledger API")}</div></div>
+        ${f.kind === "mcp-url" ? `<div class="grid2"><div>${field("address", "Address", "http(s)://host:port, or <b>$VARIABLE</b> naming the server's environment variable that holds it", "$LEDGER_MCP_URL")}</div><div>${field("path", "Path", "added to the address", "/mcp")}</div></div>` : ""}
+        ${f.kind === "openapi" ? `${field("openapi", "OpenAPI description", "its address, or a file in the project", "https://api.example.com/openapi.json")}
+          ${field("address", "Address to call (optional)", "default: the one the description names; <b>$VARIABLE</b> for one kept in the environment", "")}` : ""}</div>
+      <div class="card"><h2>3. Sign-in</h2><p class="hint">Only the <b>name</b> of an environment variable. The key itself is never typed, shown or stored here.</p>
+        <div class="grid2"><div>${field("key_env", "Key variable", "sent with every call", "LEDGER_API_KEY")}</div>
+        <div>${field("key_header", "Key header", "Authorization (sent as Bearer) unless the API wants another, e.g. X-API-Key", "Authorization")}</div></div></div>
+      <div class="row"><button class="btn" id="look">Test it and list its tools (free)</button><button class="btn primary" id="save">Save source</button></div>
+      <div id="preview" style="margin-top:14px"></div>`;
+    $$("[name=kind]").forEach(r => r.onchange = () => { f.kind = r.value; draw(); });
+    $$("[data-k]").forEach(i => i.oninput = i.onchange = () => f[i.dataset.k] = i.value);
+    $("#look").onclick = async () => {
+      $("#preview").innerHTML = `<div class="card"><p class="muted"><span class="spin"></span> Connecting and listing its tools…</p></div>`;
+      try { const l = await post("/api/sources/look", f);
+        $("#preview").innerHTML = `<div class="card"><h2>${l.ok ? `Connected · ${count(l.tools.length, "tool")} found. None is approved yet.` : "It didn't connect"}</h2>${l.ok ? "" : `<b class="status bad">${esc(l.detail)}</b>`}
+          ${l.tools.map(t => `<div class="opt" style="grid-template-columns:1fr"><div><div class="t">${esc(t.name)} ${readPill(t)}</div><div class="d">${esc(t.description).slice(0, 300)}</div></div></div>`).join("")}
+          ${l.ok ? `<p class="hint">Save the source, then approve the tools you want on its page.</p>` : ""}</div>`;
+      } catch (e) { $("#preview").innerHTML = `<div class="card"><b class="status bad">${esc(e.message)}</b></div>`; }
+    };
+    $("#save").onclick = async () => { try { const r = await post("/api/sources/save", f); done("Saved: now approve its tools."); go(`source/${r.saved}`); } catch (e) { toast(e.message); } };
+  };
+  draw();
+}
+
+async function pagePeople() {
+  const people = await api("/api/users"), dir = people.directory || {};
+  const names = list => (list || []).map(n => `<span class="mono">${esc(n)}</span>`).join(" or ") || `<span class="muted">none set</span>`;
+  const howTo = dir.mode === "oidc"
+    ? `<div class="card"><div class="spread"><h2>Giving someone a role</h2>${dir.console ? `<a class="btn small" href="${esc(dir.console)}" target="_blank" rel="noopener">Open the sign-in admin (Keycloak) ↗</a>` : ""}</div>
+        <p class="hint">Roles are given where people sign in, not here, so there is one place that decides who may do what. Give the person one of these roles or groups there; it applies at their next sign-in.</p>
+        <table><tr><th>In Keycloak</th><th>In the Studio</th></tr>
+          <tr><td>${names(dir.roles?.user)}</td><td>uses agents</td></tr><tr><td>${names(dir.roles?.builder)}</td><td>builds agents</td></tr>
+          <tr><td>${names(dir.roles?.admin)}</td><td>admin</td></tr><tr><td>${names(dir.permissions?.tools)}</td><td>manages tools (with any role)</td></tr>
+          <tr><td>${names(dir.permissions?.packs)}</td><td>changes every pack: the pack superadmin (with the builder role or above)</td></tr>
+          <tr><td><span class="mono">pack:&lt;pack&gt;</span>, e.g. <span class="mono">pack:audit</span></td><td>owns that pack: changes and certifies its agents</td></tr></table>
+        <p class="meta" style="margin-top:6px">Which Keycloak names count as which role is set in <span class="mono">agents/config/users.yaml</span>.</p></div>`
+    : `<div class="note">Dev mode: there is no sign-in, and the people are the dev users in <span class="mono">agents/config/users.yaml</span>, chosen at the bottom of the menu. With sign-in on, roles come from Keycloak, and this page says how to give them.</div>`;
+  $("#main").innerHTML = `<div class="head"><div><h1>People and roles</h1><p class="lead">Everyone who has used the Studio, with what they may do as of their last sign-in.</p></div></div>
+    ${howTo}
+    <div class="card"><table><tr><th>Person</th><th>Role</th><th>Packs they own</th><th>First seen</th><th>Last seen</th></tr>
+    ${people.users.map(u => `<tr><td><b>${esc(u.name)}</b>${u.email ? `<div class="meta">${esc(u.email)}</div>` : ""}</td><td>${esc({user: "uses agents", builder: "builds agents", admin: "admin"}[u.role] || u.role)}
+        ${u.role === "admin" || (u.permissions || []).includes("tools") ? ` <span class="pill info">manages tools</span>` : ""}${(u.permissions || []).includes("packs") ? ` <span class="pill info">changes every pack</span>` : ""}</td>
+      <td>${(u.packs || []).map(p => esc(packLabel(p))).join(", ") || `<span class="muted">none</span>`}</td><td class="meta">${when(u.first_seen)}</td><td class="meta">${when(u.last_seen)}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Nobody yet.</td></tr>`}</table>
+    <p class="meta" style="margin-top:8px">uses agents: start work and review it · builds agents: also changes agents, writes skills and test cases · manages tools: adds sources and approves tools · owns a pack: changes and certifies that pack's agents · changes every pack: the pack superadmin · admin: everything else, and these pages. As of each person's last sign-in.</p></div>`;
+}
+function pagePolicy() {
+  const P = PARTS.data_policy, kinds = Object.keys(P.classes), names = Object.keys(P.providers);
+  const copy = () => ({enforce: P.enforce, providers: Object.fromEntries(names.map(n => [n, {receives: [...P.providers[n].receives], note: P.providers[n].note || ""}]))});
+  let st = copy(), previewed = null;
+  const changed = n => { const a = st.providers[n].receives, b = P.providers[n].receives; return a.length !== b.length || a.some(k => !b.includes(k)); };
+  const dirty = () => st.enforce !== P.enforce || names.some(n => changed(n) || st.providers[n].note !== (P.providers[n].note || ""));
+  const key = () => JSON.stringify(st);
+  const draw = () => {
+    const on = st.enforce;
+    $("#main").innerHTML = `<div class="head"><div><h1>Data policy</h1><p class="lead">Which kind of data may be sent to which model provider. What each tool may read is decided when it is approved, in Tools.</p></div>
+        ${P.enforce ? `<span class="pill ok">Active · enforced</span>` : `<span class="pill warn">Draft · not enforced</span>`}</div>
+      <div class="card"><h2>Enforcement</h2>
+        <label class="opt"><input type="checkbox" id="enf" ${on ? "checked" : ""} ${P.enforce_env ? "disabled" : ""}><div><div class="t">Enforce this policy</div>
+          <div class="d">On: an agent whose tools could bring its model data that model's provider may not receive doesn't run. Off (draft): nothing is blocked; what would be is only reported.</div></div></label>
+        ${P.enforce_env ? `<p class="hint">Set by the server's environment (DATA_POLICY_ENFORCE), which wins over this page: ask whoever runs the Studio to change it.</p>` : ""}
+        ${!P.enforce ? `<div class="note" style="background:var(--warn-bg);color:var(--warn)">Not enforced yet: until it is, use only data every provider may receive.</div>` : ""}</div>
+      <div class="card"><h2>What each provider may receive</h2><p class="hint">Tick what a provider may receive. A change to a provider needs a note: who approved it, and when.</p>
+        <table><tr><th>Kind of data</th><th>What it covers</th>${names.map(n => `<th>${esc(n)}</th>`).join("")}</tr>
+        ${kinds.map(k => `<tr><td><b>${esc(k)}</b></td><td class="small">${esc(P.classes[k])}</td>${names.map(n => `<td><input type="checkbox" data-p="${esc(n)}" data-k="${esc(k)}" style="width:auto" ${st.providers[n].receives.includes(k) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}</table>
+        ${names.map(n => `<div style="margin-top:10px"><label class="f">${esc(n)}${changed(n) ? ` <span class="pill warn">changed</span>` : ""}</label>
+          <input data-note="${esc(n)}" maxlength="300" value="${esc(st.providers[n].note)}" placeholder="${changed(n) ? "Who approved this change, and when" : ""}"></div>`).join("")}
+        <div class="row" style="margin-top:14px"><button class="btn" id="preview" ${dirty() ? "" : "disabled"}>See what it changes (free)</button>
+          <button class="btn primary" id="save" ${dirty() && previewed === key() ? "" : "disabled"}>Save the policy</button>
+          <button class="btn" id="undo" ${dirty() ? "" : "disabled"}>Undo changes</button><span class="small muted" id="pnote">${dirty() && previewed !== key() ? "See what it changes before saving." : ""}</span></div>
+        <div id="impact" style="margin-top:12px"></div>
+        <p class="meta" style="margin-top:8px">Saved into <span class="mono">agents/config/data_policy.yaml</span>; every change is recorded in System › Activity. A new provider or kind of data is added in that file.</p></div>`;
+    $("#enf").onchange = e => { st.enforce = e.target.checked; previewed = null; DIRTY = dirty(); draw(); };
+    $$("[data-p]").forEach(c => c.onchange = () => { const r = st.providers[c.dataset.p];
+      r.receives = c.checked ? kinds.filter(k => k === c.dataset.k || r.receives.includes(k)) : r.receives.filter(k => k !== c.dataset.k);
+      previewed = null; DIRTY = dirty(); draw(); });
+    $$("[data-note]").forEach(i => i.oninput = () => { st.providers[i.dataset.note].note = i.value; DIRTY = dirty();
+      $("#save").disabled = !(dirty() && previewed === key()); if (previewed !== key()) $("#pnote").textContent = "See what it changes before saving."; });
+    $("#undo").onclick = () => { st = copy(); previewed = null; DIRTY = false; draw(); };
+    $("#preview").onclick = async () => {
+      $("#preview").disabled = true;
+      try {
+        const r = await post("/api/policy/preview", st), want = key();
+        const list = (rows, cls, title) => rows.length ? `<p style="margin:8px 0 2px"><b class="status ${cls}">${title}</b></p><ul class="small">${rows.map(x =>
+          `<li><b>${esc(x.title)}</b> <span class="muted">on ${esc(x.model)} · its tools bring ${esc(x.data.join(", ") || "nothing")}</span></li>`).join("")}</ul>` : "";
+        $("#impact").innerHTML = `<div class="card" style="margin:0">${r.changes.map(c => `<p class="small">${esc(c.provider)}: ${c.added.length ? `may now receive <b>${esc(c.added.join(", "))}</b>` : ""}${c.added.length && c.removed.length ? "; " : ""}${c.removed.length ? `may no longer receive <b>${esc(c.removed.join(", "))}</b>` : ""}</p>`).join("")}
+          ${list(r.stops, "bad", "These agents would stop running on their own model:")}${list(r.starts, "ok", "These agents would run again:")}
+          ${list(r.would, "warn", "Not enforced, so nothing stops; once enforced, these would:")}
+          ${!r.stops.length && !r.starts.length && !r.would.length ? `<p class="small">No agent is affected on its own model.</p>` : ""}
+          <p class="hint">Checked against each agent's own model; a run started on another model is checked the same way when it starts.</p></div>`;
+        previewed = want; $("#save").disabled = !dirty(); $("#pnote").textContent = "";
+      } catch (e) { toast(e.message); }
+      $("#preview").disabled = !dirty();
+    };
+    $("#save").onclick = async () => {
+      const stops = $("#impact .status.bad") ? "Some agents will stop running on their own model. " : "";
+      if (!confirm(`${stops}Save the data policy for everyone?`)) return;
+      $("#save").disabled = true;
+      try { await post("/api/policy/save", st); DIRTY = false; await load(); done("Policy saved."); pagePolicy(); }
+      catch (e) { toast(e.message); $("#save").disabled = false; }
+    };
+  };
+  draw();
+}
+let LOGQ = {page: 1};
+async function activityLog(q) {
+  LOGQ = {...q};
+  const day = (v, end) => { if (!v) return ""; const d = new Date(`${v}T00:00:00`); if (end) d.setDate(d.getDate() + 1); return String(d.getTime() / 1000); };
+  const params = () => new URLSearchParams(Object.entries({who: LOGQ.who, what: LOGQ.what, agent: LOGQ.agent, from: day(LOGQ.from), to: day(LOGQ.to, true)})
+    .filter(([, v]) => v)).toString();
+  const r = await api(`/api/activity?${params()}&page=${LOGQ.page || 1}`);
+  const first = r.total ? (r.page - 1) * r.per_page + 1 : 0, last = Math.min(r.page * r.per_page, r.total), pages = Math.max(1, Math.ceil(r.total / r.per_page));
+  const opt = (v, label, cur) => `<option value="${esc(v)}" ${v === (cur || "") ? "selected" : ""}>${esc(label)}</option>`;
+  $("#pane").innerHTML = `<div class="card"><p class="hint">Who did what in the Studio, as it happened: agents changed, tools approved, the data policy, findings decided and results signed off, runs started by people and by schedules, sign-ins. Nothing here can be changed or removed. It never holds a reviewer's reasons or any result.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin:8px 0">
+      <select id="lg-who" style="max-width:200px">${opt("", "Everyone", LOGQ.who)}${r.people.map(p => opt(p.id, p.name, LOGQ.who)).join("")}</select>
+      <select id="lg-what" style="max-width:200px">${opt("", "Everything", LOGQ.what)}${r.groups.map(g => opt(g, g, LOGQ.what)).join("")}</select>
+      <select id="lg-agent" style="max-width:220px">${opt("", "Any agent", LOGQ.agent)}${r.agents.map(a => opt(a, titleOf(AGENTS.find(x => x.name === a) || {name: a}), LOGQ.agent)).join("")}</select>
+      <label class="small row" style="gap:4px">From <input id="lg-from" type="date" value="${esc(LOGQ.from || "")}" style="width:auto"></label>
+      <label class="small row" style="gap:4px">to <input id="lg-to" type="date" value="${esc(LOGQ.to || "")}" style="width:auto"></label>
+      <button class="btn small" id="lg-clear">Clear</button><span style="flex:1"></span>
+      <a class="btn small" id="lg-csv" href="/api/activity.csv?${params()}" download>Download CSV (${r.total})</a></div>
+    <table><tr><th>When</th><th>Who</th><th>What happened</th></tr>${r.rows.map(x => `<tr><td class="muted small" style="white-space:nowrap">${when(x.created_at)}</td>
+      <td>${esc(x.who)}</td><td>${esc(x.did)}${x.link ? ` <a class="small" href="${esc(x.link)}">open</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">Nothing matches.</td></tr>`}</table>
+    <div class="row" style="margin-top:8px"><span class="small muted">${r.total ? `${first}–${last} of ${r.total}` : ""}</span><span style="flex:1"></span>
+      <button class="btn small" id="lg-newer" ${r.page > 1 ? "" : "disabled"}>← Newer</button><span class="small muted">page ${r.page} of ${pages}</span>
+      <button class="btn small" id="lg-older" ${r.page < pages ? "" : "disabled"}>Older →</button></div>
+    <p class="meta" style="margin-top:6px">The CSV holds every entry that matches (times in UTC), and downloading it is recorded here too.</p></div>`;
+  const read = () => ({who: $("#lg-who").value, what: $("#lg-what").value, agent: $("#lg-agent").value, from: $("#lg-from").value, to: $("#lg-to").value, page: 1});
+  ["#lg-who", "#lg-what", "#lg-agent", "#lg-from", "#lg-to"].forEach(id => $(id).onchange = () => activityLog(read()).catch(e => toast(e.message)));
+  $("#lg-clear").onclick = () => activityLog({page: 1});
+  $("#lg-newer").onclick = () => activityLog({...LOGQ, page: LOGQ.page - 1});
+  $("#lg-older").onclick = () => activityLog({...LOGQ, page: (LOGQ.page || 1) + 1});
+}
+
+async function pageSystem(tab, runId) {
+  tab = ["health", "activity", "debug"].includes(tab) ? tab : "health";
+  $("#main").innerHTML = `<div class="head"><div><h1>System</h1><p class="lead">What the Studio is connected to, what people did, and what each attempt did.</p></div></div>
+    <div class="tabs">${[["health", "Health"], ["activity", "Activity"], ["debug", "Debug"]].map(([k, l]) => `<a href="#system${k === "health" ? "" : "/" + k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</div><div id="pane"></div>`;
+  if (tab === "activity") return activityLog({page: 1});
+  const [s, runs, toks] = await Promise.all([api("/api/debug/status"), api("/api/runs"), api("/api/tokens").catch(() => [])]);
+  if (tab === "health") {
+    const kpi = (h, d, ok) => `<div class="kpi"><h3>${h}<span class="pill ${ok ? "ok" : "warn"}">${ok ? "ok" : "needs a look"}</span></h3><div class="meta">${d}</div></div>`;
+    const faults = s.errors.filter(e => !e.refused);
+    const keys = [s.openai_key_set ? "OpenAI key set" : "no OpenAI key", ...s.gateways.map(g => g.missing.length ? `${g.label} needs ${g.missing.join(", ")}` : g.problem ? `${g.label}: ${g.problem}` : `${g.label} set`)];
+    const badSources = s.servers.filter(v => !v.configured || (v.result && !v.result.ok));
+    $("#pane").innerHTML = `<div class="kpis">${kpi("Model keys", esc(keys.join(" · ")), s.openai_key_set)}
+        ${kpi("Tool sources", `${s.servers.length - badSources.length} of ${s.servers.length} ready${badSources.length ? `: check ${badSources.map(v => esc(v.label)).join(", ")}` : ""}`, !badSources.length)}
+        ${kpi("Spend today", s.daily_budget ? `$${s.spent_today.toFixed(2)} of $${s.daily_budget.toFixed(2)}${s.reserved ? ` · $${s.reserved.toFixed(2)} held` : ""}` : "budget $0: only free models run", !s.daily_budget || s.spent_today < s.daily_budget * .8)}
+        ${kpi("Errors", faults.length ? count(faults.length, "error") + " among the latest 50" : "none among the latest 50", !faults.length)}
+        ${kpi("Agents", `${s.definitions} load${s.definitions_broken.length ? ` · ${s.definitions_broken.length} broken` : ""}`, !s.definitions_broken.length)}
+        ${kpi("Work", `${s.running} running · ${s.queued} waiting · at most ${s.max_parallel} at once`, true)}</div>
+      <div class="card"><h2>Signals</h2><p class="hint">What needs a look now: spend near the daily budget, an agent failing run after run, fewer results accepted since a change, a different model answering, results not delivered to a caller. Each is also written to the log once, as a warning.</p>
+        ${(s.signals || []).length ? `<table>${s.signals.map(x => `<tr><td style="white-space:nowrap"><span class="pill ${x.severity === "critical" ? "bad" : x.severity === "warning" ? "warn" : "info"}">${esc(x.severity)}</span></td>
+          <td><div class="small">${x.agent ? `<a href="#agent/${esc(x.agent)}/metrics">${esc(x.agent)}</a> · ` : ""}<code class="muted">${esc(x.kind)}</code></div><div>${esc(x.message)}</div></td>
+          <td class="muted small" style="white-space:nowrap">${x.at ? `since ${when(x.at)}` : ""}</td></tr>`).join("")}</table>` : `<p class="muted small">Nothing needs a look.</p>`}</div>
+      <div class="card"><div class="spread"><h2>Tool sources</h2><button class="btn small" id="svcheck">Check them all (free)</button></div>
+        <table><tr><th>Source</th><th>Settings</th><th>Approved tools</th><th>Last check</th></tr>
+        ${s.servers.map(v => `<tr><td><b>${esc(v.label)}</b> <code class="muted">${esc(v.name)}</code></td><td>${v.configured ? `<span class="pill ok">set</span>` : `<span class="pill bad">needs ${esc(v.missing.join(", "))}</span>`}</td>
+          <td>${v.tools.length} ${v.tools.every(t => t.pinned) ? "" : `<span class="pill bad">not pinned: ${esc(v.tools.filter(t => !t.pinned).map(t => t.name).join(", "))}</span>`}</td>
+          <td>${v.result ? `<span class="pill ${v.result.ok ? "ok" : "bad"}">${v.result.ok ? "ok" : "problem"}</span> <span class="small">${esc(v.result.detail)}</span>` : v.checked ? `<span class="muted small">${when(v.checked)}</span>` : `<span class="muted small">never</span>`}</td></tr>`).join("")}</table></div>
+      <div class="card"><h2>Recent errors</h2><p class="hint">Faults of the Studio count as errors; refused requests (bad input, over the budget, not allowed) are listed for reference.</p>${s.errors.length ? `<table>${s.errors.map(e => `<tr><td class="muted small" style="white-space:nowrap">${when(e.t)}</td><td><div class="small"><b>${esc(e.where)}</b>${e.refused ? ` <span class="pill">refused</span>` : ""}</div><div class="mono small">${esc(e.error)}</div></td></tr>`).join("")}</table>` : `<p class="muted small">None recorded.</p>`}
+        ${s.definitions_broken.length ? `<h3>Agents that don't load</h3>${AGENTS.filter(a => a.error).map(a => `<p class="small"><b>${esc(a.name)}</b><br><span class="mono">${esc(a.error)}</span></p>`).join("")}` : ""}</div>
+      <div class="card"><div class="spread"><h2>Service tokens</h2><button class="btn small primary" id="tok-new">+ New token</button></div>
+        <p class="hint">How another system (a pipeline, a scheduler, the operations platform) calls the Studio: <code>Authorization: Bearer &lt;token&gt;</code> on the same API the page uses. A token runs agents as a user, or also builds as a builder; what it does is recorded under its name. Its value is shown once, here, when it is made.</p>
+        <div id="tok-form"></div><div id="tok-made"></div>
+        ${toks.length ? `<table><tr><th>Token</th><th>May</th><th>Made</th><th>Last used</th><th></th></tr>${toks.map(t => `<tr><td><b>${esc(t.name)}</b> <span class="muted small mono">${esc(t.id)}</span></td><td>${esc(t.role)}</td>
+          <td class="small">${when(t.created_at)}${t.created_by ? ` · ${esc(t.created_by)}` : ""}</td><td class="small">${t.last_used ? when(t.last_used) : "never"}</td>
+          <td>${t.revoked ? `<span class="pill">revoked ${when(t.revoked_at)}</span>` : `<button class="btn small" data-revoke="${esc(t.id)}">Revoke</button>`}</td></tr>`).join("")}</table>` : `<p class="muted small">None yet.</p>`}</div>
+      <div class="card"><h2>Setup</h2><table>
+        <tr><td>Packs</td><td>${s.packs.map(p => `<b>${esc(p.label)}</b> <span class="muted small mono">${esc(p.name)} ${esc(p.version)}</span>`).join("<br>") || "none"}</td></tr>
+        <tr><td>Settings</td><td>${Object.entries(s.settings).map(([k, v]) => `<code>${esc(k)}</code> <span class="mono small">${esc(v || "(empty)")}</span>`).join("<br>") || `<span class="muted">none given</span>`}</td></tr>
+        <tr><td>Tool sources in runs</td><td>${s.live ? `<span class="pill ok">used</span>` : `<span class="pill">off: started without live</span>`}</td></tr>
+        ${s.our_tools.map(m => `<tr><td>Built-in tools <span class="muted small mono">${esc(m.module)}</span></td><td class="mono">${m.tools.map(esc).join(", ")}</td></tr>`).join("")}
+        <tr><td>Server</td><td>Python ${esc(s.python)} · up ${Math.round(s.up_seconds / 60)} min · ${s.runs_saved} attempts saved</td></tr></table></div>`;
+    $("#svcheck").onclick = async () => { $("#svcheck").disabled = true; $("#svcheck").textContent = "Checking…";
+      try { await post("/api/servers/check", {}); pageSystem("health"); } catch (e) { toast(e.message); $("#svcheck").disabled = false; } };
+    $("#tok-new").onclick = () => {
+      $("#tok-form").innerHTML = `<div class="card inset"><div class="grid2"><div><label class="f">For</label><input id="tok-name" maxlength="120" placeholder="e.g. nightly payments pipeline"></div>
+        <div><label class="f">May</label><select id="tok-role"><option value="user">run agents (user)</option><option value="builder">run and build (builder)</option></select></div></div>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="tok-make">Make the token</button><button class="btn" id="tok-cancel">Cancel</button></div></div>`;
+      $("#tok-cancel").onclick = () => { $("#tok-form").innerHTML = ""; };
+      $("#tok-make").onclick = async () => {
+        try { const t = await post("/api/tokens", {name: $("#tok-name").value, role: $("#tok-role").value});
+          $("#tok-form").innerHTML = "";
+          $("#tok-made").innerHTML = `<div class="note"><b>${esc(t.name)}</b> is made. Copy its value now: it is not shown again.<pre class="mono" style="margin:8px 0 0;user-select:all">${esc(t.token)}</pre></div>`;
+          const made = $("#tok-made").innerHTML; await pageSystem("health"); $("#tok-made").innerHTML = made; }
+        catch (e) { toast(e.message); }
+      };
+    };
+    $$("[data-revoke]").forEach(b => b.onclick = async () => {
+      if (!confirm("Revoke this token? Whatever uses it is refused from now on.")) return;
+      try { await post(`/api/tokens/${b.dataset.revoke}/revoke`, {}); pageSystem("health"); } catch (e) { toast(e.message); }
+    });
+    return;
+  }
+  const free = allTools().filter(t => !t.paid && !fromServer(t) && t.available);
+  $("#pane").innerHTML = `<div class="card"><h2>An attempt's files</h2><p class="hint">What went in, every event, the summary with check feedback, and the output or error.</p>
+      <select id="runsel"><option value="">Choose an attempt…</option>${runs.map(r => `<option value="${esc(r.id)}" ${r.id === runId ? "selected" : ""}>${esc(r.id)} · ${r.running ? "running" : r.declined ? "declined" : r.ok ? "done" : "failed"}${r.by ? ` · ${esc(r.by)}` : ""}</option>`).join("")}</select>
+      <div id="insp"></div></div>
+    <div class="card"><h2>Tool calls</h2><p class="hint">Every call by every attempt: how often each tool failed, how long it took, how large its results were.</p>
+      ${s.tool_stats.length ? `<table><tr><th>Tool</th><th>From</th><th>Calls</th><th>Failed</th><th>Avg</th><th>Slowest</th><th>Largest result</th></tr>
+      ${s.tool_stats.map(t => `<tr><td><code>${esc(t.tool)}</code></td><td>${esc(t.server ? (PARTS.servers?.[t.server] || t.server) : "built in")}</td><td>${t.calls}</td><td>${t.failed ? `<span class="pill bad">${t.failed}</span>` : "0"}</td>
+        <td>${t.avg_ms ?? "–"} ms</td><td>${t.max_ms ?? "–"} ms</td><td>${t.max_size != null ? `${t.max_size.toLocaleString()} chars` : "–"}</td></tr>`).join("")}</table>` : `<p class="muted small">No tool calls yet.</p>`}</div>
+    <div class="card"><h2>Try a built-in tool</h2><p class="hint">Calls one of the free built-in tools directly, with no model involved, to see exactly what an agent would get back.</p>
+      <div class="grid2"><div><label class="f">Tool</label><select id="tool">${free.map(t => `<option value="${esc(t.name)}">${esc(t.label)} (${esc(t.name)})</option>`).join("")}</select>
+        <label class="f">File, for tools that read uploads</label><input type="file" id="tfile" accept=".xlsx,.csv"></div>
+        <div><label class="f">Arguments (JSON)</label><textarea id="targs" class="mono" rows="5"></textarea></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn primary" id="tgo">Call</button><span class="muted small" id="tms"></span></div><pre id="tout" style="display:none"></pre></div>`;
+  const tmpl = () => { const t = free.find(x => x.name === $("#tool").value); $("#targs").value = JSON.stringify(t?.params || {}, null, 1); };
+  $("#tool").onchange = tmpl; tmpl();
+  $("#tgo").onclick = async () => {
+    try {
+      const uploads = [], f = $("#tfile").files[0];
+      if (f) { const fd = new FormData(); fd.append("file", f); uploads.push((await api("/api/upload", {method: "POST", body: fd})).id); }
+      let args; try { args = JSON.parse($("#targs").value || "{}"); } catch { throw new Error("Arguments are not valid JSON."); }
+      const r = await post("/api/debug/tool", {tool: $("#tool").value, args, uploads});
+      $("#tout").style.display = "block"; $("#tout").textContent = r.result; $("#tms").textContent = `${r.ms} ms`;
+    } catch (e) { toast(e.message); }
+  };
+  $("#runsel").onchange = () => go($("#runsel").value ? `system/debug/${$("#runsel").value}` : "system/debug");
+  if (runId) inspect(runId);
+}
+async function inspect(id) {
+  const files = await api(`/api/debug/runs/${id}`);
+  const names = Object.keys(files);
+  const events = (files["events.jsonl"] || "").split("\n").filter(Boolean).map(l => JSON.parse(l));
+  const evSummary = e => e.type === "tool_call" ? `${e.tool} · ${argSummary(e.args)}` : e.type === "tool_result" ? `${e.tool} · ${e.ok ? "ok" : "failed"} · ${e.ms} ms${e.size != null ? ` · ${e.size} chars` : ""}` : e.type === "tool_blocked" ? `${e.tool} · ${e.reason}`
+    : e.type === "checks" ? (e.passed ? "passed" : e.issues.join(" | ")) : e.type === "run_end" ? `${e.requests} requests · ${money(e.cost)}` : e.error || e.model || "";
+  $("#insp").innerHTML = `<div class="tabs">${["events", ...names.filter(n => n !== "events.jsonl")].map((n, i) => `<button data-file="${esc(n)}" class="${i ? "" : "on"}">${esc(n)}</button>`).join("")}</div><div id="fview"></div>`;
+  const view = n => {
+    $$("[data-file]").forEach(b => b.classList.toggle("on", b.dataset.file === n));
+    $("#fview").innerHTML = n === "events"
+      ? `<table><tr><th>#</th><th>time</th><th>type</th><th>agent</th><th>depth</th><th>detail</th></tr>${events.map((e, i) => `<tr><td>${i + 1}</td><td class="muted">${(e.t - events[0].t).toFixed(1)} s</td><td>${esc(e.type)}</td><td>${esc(e.agent || "")}</td><td>${esc(e.depth)}</td><td class="mono small">${esc(evSummary(e))}</td></tr>`).join("")}</table>`
+      : `<pre>${esc(files[n])}</pre>`;
+  };
+  $$("[data-file]").forEach(b => b.onclick = () => view(b.dataset.file));
+  view("events");
+}
+
+function go(h) { if (decodeURIComponent(location.hash.slice(1)) === h) route(); else location.hash = h; }
+async function legacy(h) {
+  if (h.startsWith("assistant/")) return `agent/${h.slice(10).split("/")[0]}`;
+  if (h.startsWith("job/")) return `work/${h.split("/")[1]}`;
+  if (h.startsWith("run/")) { const r = (await api("/api/runs").catch(() => [])).find(x => x.id === h.slice(4)); return r?.job ? `work/${r.job}` : "agents"; }
+  if (h.startsWith("debug")) return `system/debug${h.slice(5)}`;
+  if (h === "skills" || h.startsWith("skill/")) return may("packs") ? "packs" : "agents";
+  if (h === "tools/sources") return "tools";
+  if (h === "tools/data") return "policy";
+  if (["assistants", "jobs", "runs", "home"].includes(h) || h.startsWith("runs/") || h.startsWith("edit/")) return h.startsWith("runs/new/") ? `start/${h.slice(9)}` : h.startsWith("edit/") ? `agent/${h.split("/")[1]}` : "agents";
+  return null;
+}
+const redirect = h => location.replace(`#${h}`);
+async function route() {
+  if (SKIP) { SKIP = false; return; }
+  if (DIRTY && location.hash !== HERE) {
+    if (!confirm("Your changes aren't saved. Leave this page and lose them?")) { SKIP = true; location.replace(HERE || "#agents"); return; }
+    DIRTY = false;
+  }
+  HERE = location.hash;
+  const at = ++ROUTE;
+  if (source) { source.close(); source = null; }
+  clearTimeout(timer);
+  $("#dialog").innerHTML = "";
+  $("#main").classList.add("loading");
+  try { await drawPage(); } finally { if (at === ROUTE) $("#main").classList.remove("loading"); }
+}
+async function drawPage() {
+  try { await load(); } catch (e) { toast(e.message); return; }
+  const h = decodeURIComponent(location.hash.slice(1)) || "agents";
+  const moved = await legacy(h);
+  if (moved) return redirect(moved);
+  const [head, ...rest] = h.split("/");
+  const SECTION = {agents: "agents", mywork: "mywork", agent: "agents", start: "agents", work: "agents", trace: "agents", new: "agents", packs: "packs", pack: "packs",
+    tools: "tools", source: "tools", people: "people", policy: "policy", system: "system"};
+  const NEED = {new: "builder", trace: "builder", packs: "packs", pack: "packs", tools: "tools", source: "tools", people: "admin", policy: "admin", system: "admin"};
+  const section = SECTION[head] || "agents";
+  if (NEED[head] && !may(NEED[head])) return redirect("agents");
+  renderNav(section);
+  window.scrollTo(0, 0);
+  try {
+    if (head === "agent") await pageAgent(rest[0], rest[1]);
+    else if (head === "new") configure(null);
+    else if (head === "start") pageStart(rest[0]);
+    else if (head === "work") await pageWork(rest[0], rest[1]);
+    else if (head === "mywork") await pageMyWork();
+    else if (head === "trace") await pageTrace(rest.join("/"));
+    else if (head === "packs") await pagePacks();
+    else if (head === "pack") await pagePack(rest[0], rest[1]);
+    else if (head === "tools") await pageTools(rest[0]);
+    else if (head === "source") await pageSource(rest.join("/"));
+    else if (head === "people") await pagePeople();
+    else if (head === "policy") pagePolicy();
+    else if (head === "system") await pageSystem(rest[0], rest.slice(1).join("/") || null);
+    else await pageAgents();
+  } catch (e) { toast(e.message); }
+}
+window.addEventListener("hashchange", route);
+window.addEventListener("beforeunload", e => { if (DIRTY) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("click", e => { const a = e.target.closest("a.cite"); if (!a) return; e.preventDefault();
+  document.getElementById(a.getAttribute("href").slice(1))?.scrollIntoView({behavior: "smooth", block: "center"}); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#modal")) $("#dialog").innerHTML = ""; });
+route();
+</script>
+</body>
+</html>

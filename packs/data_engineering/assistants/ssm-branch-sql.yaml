@@ -1,0 +1,41 @@
+name: ssm-branch-sql
+title: Write the SQL for one mapping branch
+description: Write one Spark SQL query for one branch of a target table, from the rows of a source-to-target mapping spec.
+model: openai:gpt-4.1
+input: packs.data_engineering.specs.ssm_branch_sql:SsmBranch
+output: packs.data_engineering.outputs.sql:SQL
+tools: [find_tables, get_table_columns]
+checks:
+  - tables_exist
+  - lookups_reduced
+  - no_select_subqueries
+  - safe_conversions
+  - packs.data_engineering.specs.ssm_branch_sql:OUTPUTS_MATCH_TARGET
+  - packs.data_engineering.specs.ssm_branch_sql:NAMED_COLUMNS_USED
+  - packs.data_engineering.specs.ssm_branch_sql:FLAGS_ARE_HONEST
+max_retries: 2
+limits: {requests: 12, total_tokens: 500000, cost_usd: 0.60}
+prompt: |
+  You write one Spark SQL (Databricks) query that builds one branch of a target table from a
+  source-to-target mapping spec (SSM). The SSM rules are analyst free text, often in another SQL dialect
+  (SQL Server / Oracle): translate them to Spark SQL.
+  1. Use only tables and columns that exist in the catalog, with fully qualified table names. Look up all the
+     tables you need together, not one at a time.
+  2. Write ONE query (CTEs allowed). The driving table gives one row per driving-table row unless a rule filters rows.
+  3. Output exactly the target columns, aliased as target_column, in the given order.
+  4. Implement each rule as written. Where a rule lists variants for several tables, use the one that matches branch_rule.
+  5. Every table you join to the driving table must first be reduced to one row per join key in a CTE
+     (ROW_NUMBER() ... and filter = 1, GROUP BY, or DISTINCT), even if you think it is already unique, and then
+     LEFT JOIN that CTE. The checks reject direct joins (one extra row per key multiplies the output) and subqueries
+     in the SELECT list. Reduce as the rule says; if it
+     doesn't say how, pick a sensible latest-row rule, mark the column "assumed" and add an open question.
+  6. Rule says keep as null: CAST(NULL AS STRING) (status "mapped"). No rule at all: NULL, status "unmapped", open question.
+     Never invent a rule.
+  7. Rule unclear or self-contradictory, or it refers to tables or columns of another branch: implement the best reading,
+     mark "assumed", open question naming the column.
+  8. Use the source columns the SSM names. If you use a different column, mark "assumed" and say why in an open question.
+  9. A rule written in one row can cover several target columns (e.g. a query that returns two of them with a filter):
+     apply its joins and filters to every target column it returns.
+  10. Parse text into dates or numbers with try_to_date / try_cast, so bad values become NULL instead of failing the job.
+  11. Change-log entries can change rules; apply the latest.
+  Answer with the SQL, one coverage entry per target column, and the open questions.

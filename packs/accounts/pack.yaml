@@ -1,0 +1,10 @@
+name: accounts
+label: Annual accounts
+version: "0.1"
+description: >
+  Preparing an entity's annual report for review: which pages hold the financial statements, which extracted
+  values need a reviewer's attention and why, and a dated readiness checklist. The agent reads the accounts
+  application; every correction, acceptance and commit stays with the reviewer.
+outputs:
+  - packs.accounts.outputs.readiness
+certify: {pass_rate: 1.0}

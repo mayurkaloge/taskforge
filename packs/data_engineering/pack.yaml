@@ -1,0 +1,14 @@
+name: data_engineering
+label: Data engineering
+version: "1.0"
+description: >
+  Data pipelines: catalogs of tables and columns, source-to-target mapping sheets, and the SQL and PySpark that
+  build target tables, with the MERIDIAN data platform as a tool source.
+settings:
+  ddl: a folder of exported CREATE TABLE files, the offline table catalog (start with --tools ddl:<folder>; .txt .sql or .ddl files with one or many statements each; a folder that is not there or holds no statement is refused)
+outputs:
+  - packs.data_engineering.outputs.sql
+  - packs.data_engineering.outputs.pyspark
+  - packs.data_engineering.outputs.mapping_sheet
+  - packs.data_engineering.outputs.exceptions
+certify: {pass_rate: 1.0}
