@@ -176,10 +176,36 @@ def _load_servers(path: str, _mtime: int) -> dict[str, Server]:
     return servers
 
 
+def _normalise(text: str) -> str:
+    return " ".join(text.split())
+
+
 def fingerprint(description: str | None, schema: dict[str, Any] | None) -> str:
-    """What a tool is, as the model would see it: its description and input schema."""
+    """What a tool is, as the model would see it: its description and input schema. Whitespace within the description
+    does not count: a docstring's indent differs across Python versions, and the words are what was approved."""
+    text = json.dumps({"description": _normalise(description or ""), "input": schema or {}}, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _legacy_fingerprint(description: str | None, schema: dict[str, Any] | None) -> str:
+    """The fingerprint as pins made before descriptions were whitespace-normalised hold it (baseline: `.strip()` only)."""
     text = json.dumps({"description": (description or "").strip(), "input": schema or {}}, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def pin_matches(pin: str, description: str | None, schema: dict[str, Any] | None,
+                approved: dict[str, Any] | None = None) -> bool:
+    """Whether a tool still matches its pin. A pin made before descriptions were whitespace-normalised holds while the
+    server still lists the approved words and schema: ``approved`` is the tool's snapshot, which keeps the description
+    as it was approved, whatever indent this Python's docstrings carry."""
+    if fingerprint(description, schema) == pin:
+        return True
+    if not approved:
+        return False
+    approved_schema = approved.get("input_schema", approved.get("inputSchema")) or {}
+    approved_description = approved.get("description") or ""
+    return (_legacy_fingerprint(approved_description, approved_schema) == pin
+            and _normalise(description or "") == _normalise(approved_description) and (schema or {}) == approved_schema)
 
 
 def listed_fingerprint(tool: Any) -> str:
@@ -205,13 +231,14 @@ class PinnedToolset(WrapperToolset[Any]):
 
     server: str = ""
     pins: dict[str, str] = field(default_factory=dict)
+    approved: dict[str, dict[str, Any]] = field(default_factory=dict)
     _reported: set[str] = field(default_factory=set, repr=False)
 
     def _problem(self, name: str, tool: ToolsetTool[Any]) -> str | None:
         pin = self.pins.get(name)
         if pin is None:
             return "not pinned: approve it with `python -m agents servers --pin`"
-        if fingerprint(tool.tool_def.description, tool.tool_def.parameters_json_schema) != pin:
+        if not pin_matches(pin, tool.tool_def.description, tool.tool_def.parameters_json_schema, self.approved.get(name)):
             return "the server describes it differently than when it was approved; review it and pin it again"
         return None
 
@@ -340,12 +367,19 @@ async def list_source_tools(server: Server, client: Any = None, timeout: float =
 
 
 def server_toolset(server: Server, allowed: Iterable[str], pins: dict[str, str], *, client: Any = None,
-                   user: Mapping[str, Any] | None = None, renamed: Mapping[str, str] | None = None) -> AbstractToolset[Any]:
+                   user: Mapping[str, Any] | None = None, renamed: Mapping[str, str] | None = None,
+                   approved: Mapping[str, dict[str, Any]] | None = None) -> AbstractToolset[Any]:
     """One server's tools for a run: only the allowed ones, only while they match their pins, results size-limited.
     ``allowed`` and ``pins`` use the server's own names. ``user``: who the run is for (id, name, groups), told to a
-    server with ``user: true``. ``renamed``: approved name -> the server's name, for tools approved under another."""
+    server with ``user: true``. ``renamed``: approved name -> the server's name, for tools approved under another.
+    ``approved``: tool name -> its snapshot (the description as approved, for pins made before descriptions were
+    whitespace-normalised); loaded from the server's snapshot when left out."""
+    if approved is None and pins:
+        from .registry_edit import snapshot
+
+        approved = snapshot(server.name)
     toolset: AbstractToolset[Any] = PinnedToolset(wrapped=allowlisted(source_toolset(server, client, user), allowed), server=server.name,
-                                                  pins=dict(pins))
+                                                  pins=dict(pins), approved=dict(approved or {}))
     if server.wrap is not None:
         toolset = server.wrap(wrapped=toolset)
     toolset = ResultLimitToolset(wrapped=toolset, max_chars=server.max_result_chars)
@@ -365,8 +399,9 @@ class ServerCheck:
 
 
 async def check_server(server: Server, needed: Iterable[str], pins: dict[str, str], *, client: Any = None,
-                       timeout: float = 20) -> ServerCheck:
-    """The free availability check: connect, list the tools, and compare the needed ones with their pins."""
+                       timeout: float = 20, approved: Mapping[str, dict[str, Any]] | None = None) -> ServerCheck:
+    """The free availability check: connect, list the tools, and compare the needed ones with their pins. ``approved``:
+    tool name -> its snapshot (see server_toolset); loaded from the server's snapshot when left out."""
     if client is None and not server.configured:
         return ServerCheck(server.name, False, f"not configured: set {server.missing()} in .env")
     try:
@@ -387,7 +422,12 @@ async def check_server(server: Server, needed: Iterable[str], pins: dict[str, st
     needed = sorted(set(needed))
     missing = [n for n in needed if n not in by_name]
     unpinned = [n for n in needed if n in by_name and n not in pins]
-    changed = [n for n in needed if n in by_name and n in pins and listed_fingerprint(by_name[n]) != pins[n]]
+    if approved is None and pins:
+        from .registry_edit import snapshot
+
+        approved = snapshot(server.name)
+    changed = [n for n in needed if n in by_name and n in pins
+               and not pin_matches(pins[n], by_name[n].get("description"), by_name[n].get("input_schema"), (approved or {}).get(n))]
     problems = [f"{label}: {names}" for label, names in (("missing", missing), ("not pinned", unpinned), ("changed", changed)) if names]
     detail = f"{len(listed)} tools listed; " + ("; ".join(problems) if problems else f"the {len(needed)} needed tools match their pins")
     return ServerCheck(server.name, not problems, detail, listed)
