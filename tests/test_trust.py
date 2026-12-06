@@ -196,8 +196,40 @@ def test_an_evaluation_records_a_raising_case_and_still_runs_the_rest(studio, mo
     assert set(by_name) == {"first", "second", "third"}
     assert "the tool server is unreachable" in by_name["second"]["error"] and not by_name["second"]["passed"]
     assert by_name["first"]["folder"] and by_name["third"]["folder"]
-    assert report["complete"] is True
-    assert state["trust"]["status"] == "failing"
+    assert report["complete"] is False
+    assert state["trust"]["status"] == "not_evaluated"
+
+
+def test_a_start_refusal_is_recorded_but_does_not_demote_a_certified_assistant(studio, monkeypatch):
+    s = studio.studio
+    assistant(studio.folder, "checker")
+    studio.post("/api/agents/checker/cases", json={"cases": [
+        {"name": "first", "request": "Check the first thing.", "expect": [{"not_contains": "zz-never-zz"}]},
+        {"name": "second", "request": "Check the second thing.", "expect": [{"not_contains": "zz-never-zz"}]}]})
+    assert studio.post("/api/agents/checker/evals", json={"model": "test", "max_cost": 1}).status_code == 200
+    for _ in range(100):
+        state = studio.get("/api/agents/checker/evals").json()
+        if state["running"]["done"]:
+            break
+        time.sleep(0.1)
+    assert state["trust"]["status"] == "certified"
+
+    def refuse(agent, request, *rest, **kw):
+        raise ValueError("This could cost up to $0.05, and only $0.00 of today's $5.00 spending limit is left, "
+                         "so it wasn't started")
+
+    monkeypatch.setattr(s, "start", refuse)
+    time.sleep(1.0)  # a report folder is named to the second; keep the certified report's folder from being overwritten
+    assert studio.post("/api/agents/checker/evals", json={"model": "test", "max_cost": 1}).status_code == 200
+    for _ in range(100):
+        state = studio.get("/api/agents/checker/evals").json()
+        if state["running"]["done"]:
+            break
+        time.sleep(0.1)
+    newest = state["reports"][0]
+    assert newest["cases"] == 2 and all("spending limit" in r["error"] for r in newest["results"])
+    assert newest["complete"] is False
+    assert state["trust"]["status"] == "certified"
 
 
 def test_coverage_of_a_reference_set_and_comparison_with_a_reference_file(tmp_path):
