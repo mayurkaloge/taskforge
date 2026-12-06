@@ -8,7 +8,7 @@ from .request import AgentRequest
 from .servers import Server, ServerCheck, ToolChangedError, check_server, load_pins, load_servers, server_toolset
 from .runner import DEFAULT_USAGE_LIMITS, RunResult, run_agent, tool_calls_from
 from .spec import DECLINE, AgentSpec, ToolCallRecord, ValidationContext, ValidationIssue, Validator, decline_field, declined
-from .subagent import agent_as_tool
+from .subagent import SubRun, agent_as_tool
 from .tool_policy import AllowlistToolset, ToolNotAllowedError, allowlisted
 
 __all__ = [
@@ -36,6 +36,7 @@ __all__ = [
     "ValidationIssue",
     "Validator",
     "agent_as_tool",
+    "SubRun",
     "allowlisted",
     "check_server",
     "decline_field",

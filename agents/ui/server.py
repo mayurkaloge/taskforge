@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Route
+from starlette.concurrency import run_in_threadpool
 
 from agents.runtime import addresses as address_rules
 from agents.__main__ import (
@@ -41,6 +43,8 @@ from agents.runtime import (
     load_data_policy, load_pins, load_servers, load_tools, reachable_data, redact, run_agent, server_toolset, total_cost,
 )
 from agents.runtime.definition import default_domain, domain_preamble, find_definition
+from agents.ui import export
+from agents.runtime.evidence import GENESIS, ChainRecord, SubRun, capture_payload, messages_json, redact_payload, to_json_line, tool_results_json
 from agents.runtime.packs import enabled_packs, pack_of
 from agents.runtime.yamlfast import safe_load
 from agents.runtime.local import provided
@@ -121,6 +125,7 @@ class Run:
         self.span: Any = None
         self.version = ""
         self.records: tuple[list, list] | None = None
+        self.evidence: list[dict[str, Any]] | None = None
         self._wake = asyncio.Event()
         self._file: Any = None
 
@@ -1181,6 +1186,29 @@ class Studio:
                                               "served": o.get("served"), "error": (o.get("error") or None) and str(o["error"])[:300]}})
                     self.watch_signals(d.spec.name)
 
+    def _capture(self, run: Run, d, model: str, result: RunResult | None, sub_runs: list[SubRun]) -> None:
+        """A finished run's evidence inputs, prepared for the ledger: the run's own capture (complete model
+        messages, tool results, the definition text and version that produced it), then one per assistant run
+        inside it as a tool, each naming that assistant and its definition version. Written with the run's
+        outcome in one transaction by ``_save_outcome``; a failure to prepare is logged, never raised: evidence
+        must not break the run it describes. Failed runs are captured too — the runs that went wrong are the
+        ones evidence is for — with what the run got through (``result`` None) and the error in the outcome."""
+        try:
+            definition = {"name": d.spec.name, "yaml": self.redact(d.text), "version": run.version}
+            payloads = [capture_payload(run=run.id, agent=d.spec.name, definition=definition,
+                                        messages=messages_json(result.messages) if result else [],
+                                        tool_results=tool_results_json(result.tool_calls) if result else [])]
+            for sub in sub_runs:
+                inner = {"name": sub.definition.spec.name, "yaml": self.redact(sub.definition.text),
+                         "version": sub.definition.fingerprint(model)}
+                payloads.append(capture_payload(run=run.id, index=len(payloads), agent=sub.definition.spec.name,
+                                                definition=inner, messages=messages_json(sub.result.messages),
+                                                tool_results=tool_results_json(sub.result.tool_calls)))
+            run.evidence = [json.loads(self.redact(json.dumps(redact_payload(p, self.secrets), default=str)))
+                            for p in payloads]
+        except Exception as e:
+            self.log_error(f"run {run.id}", self.redact(f"its evidence wasn't captured: {_plain(e)}")[:500])
+
     async def _execute_run(self, run: Run, d, agent_input, files, model: str) -> None:
         push = run.push
         push({"type": "started", "agent": d.spec.name, "model": model, "files": sorted(files), "depth": 0, "t": time.time(), "job": run.job,
@@ -1205,7 +1233,7 @@ class Studio:
                 self._save_outcome(run)
 
     def _save_outcome(self, run: Run) -> None:
-        """A finished run's records and outcome to the store, its trace ended, its callback posted."""
+        """A finished run's records, evidence and outcome to the store, its trace ended, its callback posted."""
         try:
             with self.store.batch():
                 if run.records is not None:
@@ -1214,6 +1242,8 @@ class Studio:
                         self.store.add_part(job_id=run.job, run_id=run.id, **p)
                     self.store.add_tool_calls(run.id, events, self.tool_origin())
                     self.store.add_checks(run.id, events)
+                if run.evidence:
+                    self.store.record_evidence(run.id, run.evidence)
                 self.store.update_run(run.id, **run.outcome)
         except Exception as e:
             self.log_error(f"run {run.id}", self.redact(f"its tool calls and checks weren't saved: {_plain(e)}")[:1500])
@@ -1334,6 +1364,7 @@ class Studio:
         events: list[dict[str, Any]] = []
         parts = Parts()
         spans = tracing.Spans(run.span)
+        sub_runs: list[SubRun] = []
 
         def listener(event: dict[str, Any]) -> None:
             event = json.loads(self.redact(json.dumps(event, default=str)))
@@ -1348,7 +1379,6 @@ class Studio:
                 push({"type": "preflight", "ok": ok, "lines": lines, "depth": 0, "t": time.time()})
                 if not ok:
                     raise RuntimeError("preflight failed: nothing was sent to the model")
-            sub_runs: list[RunResult] = []
             user = getattr(run, "user", None)
             toolsets = build_toolsets(d.spec.tool_allowlist, self.tools, files, build_model(model, run.headers), secrets=self.secrets,
                                       runs=sub_runs, user=user.identity() if user else None, run=True)
@@ -1356,7 +1386,7 @@ class Studio:
             with listen(listener):
                 result = await run_agent(d.spec, agent_input, model=build_model(model, run.headers), toolsets=toolsets,
                                          usage_limits=d.usage_limits, model_settings=model_settings(model), files=files)
-            summary = run_summary(result, model, self.redact, sub_runs)
+            summary = run_summary(result, model, self.redact, [sub.result for sub in sub_runs])
             summary["total"]["cost"] = total_cost(events)
             summary["served"] = list(result.served)
             status = "declined" if result.declined else "partial" if parts.incomplete else "ok"
@@ -1367,6 +1397,7 @@ class Studio:
             for name, text in out_files.items():
                 (run.folder / name).write_text(self.redact(text), encoding="utf-8")
             (run.folder / "run.json").write_text(self.redact(json.dumps(summary, indent=2)), encoding="utf-8")
+            self._capture(run, d, model, result, sub_runs)
             run.outcome = {"status": status, "cost": summary["total"]["cost"], "requests": _requests(events), "declined": result.declined,
                            "served": _served(events)}
             push({"type": "done", "ok": True, "status": status, "declined": result.declined, "output": output, "files": out_files,
@@ -1387,6 +1418,7 @@ class Studio:
                            "served": _served(events)}
             push({"type": "done", "ok": False, "status": "failed", "error": msg, "cost": cost, "parts": [_part_line(p) for p in parts.done],
                   "job": run.job, "depth": 0, "t": time.time()})
+            self._capture(run, d, model, None, sub_runs)
             if isinstance(e, asyncio.CancelledError):
                 raise
         finally:
@@ -1783,6 +1815,26 @@ class Studio:
 
     RUN_RECORDS = ("input.json", "run.json", "output.json", "error.txt", "events.jsonl", "cost.json")
 
+    def run_evidence(self, run_id: str) -> dict[str, Any]:
+        """A run's full evidence: its capture record — the complete model messages, the tool results, and the
+        definition text and version that produced it — with the chain position and hash it was written under,
+        then ``nested``, one entry per assistant run inside it as a tool, each naming that assistant and its
+        definition version, chained after the run's own capture under the same run identity."""
+        records = self.store.run_evidence(run_id)
+        own = next((r for r in records if r["payload"].get("kind") == "capture" and r["payload"].get("index", 0) == 0), None)
+        if own is None:
+            raise ValueError(f"run {run_id!r} has no evidence captured")
+        payload = own["payload"]
+        nested = [{"ref": r["ref"], "seq": r["seq"], "hash": r["hash"], "previous": r["previous"] or GENESIS,
+                   "agent": r["payload"].get("agent"), "version": (r["payload"].get("definition") or {}).get("version"),
+                   "definition": r["payload"].get("definition"), "messages": r["payload"].get("messages") or [],
+                   "tool_results": r["payload"].get("tool_results") or []}
+                  for r in records if r["payload"].get("kind") == "capture" and r["payload"].get("index", 0) != 0]
+        return {"run": run_id, "seq": own["seq"], "hash": own["hash"], "previous": own["previous"] or GENESIS,
+                "agent": payload.get("agent"), "version": (payload.get("definition") or {}).get("version"),
+                "definition": payload.get("definition"), "messages": payload.get("messages") or [],
+                "tool_results": payload.get("tool_results") or [], "nested": nested}
+
     def run_result(self, run_id: str) -> dict[str, Any]:
         """What a finished run produced, for the page of the work it belongs to: its result, the files it wrote (a query, a
         report), or why it failed."""
@@ -1802,6 +1854,38 @@ class Studio:
             if p.is_file():
                 out[name] = self.redact(p.read_text(encoding="utf-8"))[:200_000]
         return out
+
+    def export_pack(self, run_id: str, user: User | None) -> tuple[bytes, str]:
+        """A signed-off result as one verifiable bundle (agents/ui/export.py): the report as a Word document,
+        the findings as an Excel sheet, the run's whole evidence — its capture and one per assistant run inside
+        it — re-chained so the bundle verifies on its own, and a manifest of hashes over the lot. Refused before
+        sign-off: an export is a receipt for a result someone has accepted."""
+        run = self.own_run(run_id, user)
+        if not run.get("accepted"):
+            raise ValueError("sign off this result before exporting it")
+        if (output := self._output(run_id)) is None:
+            raise ValueError("this run has no result to export")
+        rows = self.store.run_evidence(run_id)
+        if not rows:
+            raise ValueError("this run has no evidence captured: nothing to export")
+        output = json.loads(self.redact(json.dumps(output)))
+        job = self.store.job(run["job_id"]) if run.get("job_id") else None
+        if job is not None:
+            job = json.loads(self.redact(json.dumps(job, default=str)))
+        found = review.items(output) or []
+        names = self.store.names()
+        lines = review.review(found, self.store.decisions(run["job_id"]) if run.get("job_id") else [])
+        for line in lines:
+            for d in (line, line["earlier"] or {}):
+                if d.get("by"):
+                    d["by"] = names.get(d["by"], d["by"])
+        files = export.bundle(job=job, run=run, output=output, evidence_rows=rows, lines=lines,
+                              signed_off_by=self.redact(names.get(run.get("accepted_by") or "", run.get("accepted_by") or "")),
+                              exported_by=self.redact(names.get(user.id, user.id) if user else ""))
+        manifest_sha256 = hashlib.sha256(files[export.MANIFEST]).hexdigest()
+        self.store.log(user.id if user else None, user.name if user else None, "export_run", run_id,
+                       {"manifest_sha256": manifest_sha256})
+        return export.zip_bytes(files), run["id"].replace("/", "-") + ".zip"
 
     SOURCE_ENV = "SOURCE_"
     API_SPECS = ROOT / "agents" / "config" / "apis"
@@ -2652,6 +2736,38 @@ def create_app(studio: Studio) -> Starlette:
     async def tool_calls(request: Request):
         return JSONResponse(studio.store.tool_calls(run_id(request)))
 
+    async def run_evidence(request: Request):
+        return JSONResponse(studio.run_evidence(run_id(request)))
+
+    async def run_evidence_lines(request: Request):
+        rid = run_id(request)
+        records = [to_json_line(ChainRecord(seq=r["seq"], previous=r["previous"] or GENESIS,
+                                            payload=r["payload"], hash=r["hash"]))
+                   for r in studio.store.run_evidence(rid)]
+        return Response("\n".join(records) + ("\n" if records else ""), media_type="application/x-ndjson")
+
+    async def evidence_check(request: Request):
+        user = request.state.user
+        if not user.can("admin"):
+            return JSONResponse({"error": f"this needs the admin role; {user.name} is a {user.role}"}, status_code=403)
+        return JSONResponse(await asyncio.to_thread(studio.store.chain_check))
+
+    async def export_run(request: Request):
+        rid = run_id(request)
+        body, name = await run_in_threadpool(studio.export_pack, rid, request.state.user)
+        return Response(body, media_type="application/zip",
+                        headers={"Content-Disposition": f'attachment; filename="{quote(name, safe="")}"'})
+
+    async def export_check(request: Request):
+        # how the holder of a bundle confirms it against the Studio that issued it: the export_run
+        # ledger entry carries the manifest's sha256, which the holder cannot recompute onto other content
+        manifest_sha256 = request.query_params.get("manifest_sha256", "").strip()
+        found = studio.store.export_of_manifest(manifest_sha256) if manifest_sha256 else None
+        if found is None:
+            return JSONResponse({"found": False, "manifest_sha256": manifest_sha256 or None})
+        return JSONResponse({"found": True, "manifest_sha256": manifest_sha256, "run": found.get("target"),
+                             "exported_by": found.get("user_name"), "exported_at": found.get("created_at")})
+
     async def servers(request: Request):
         return JSONResponse(studio.servers())
 
@@ -2779,6 +2895,11 @@ def create_app(studio: Studio) -> Starlette:
         Route("/api/runs/{agent}/{folder}/events", g(events)),
         Route("/api/runs/{agent}/{folder}/accept", g(accept_run, log="accept_run"), methods=["POST"]),
         Route("/api/runs/{agent}/{folder}/tool-calls", g(tool_calls)),
+        Route("/api/runs/{agent}/{folder}/evidence", g(run_evidence)),
+        Route("/api/runs/{agent}/{folder}/evidence.jsonl", g(run_evidence_lines)),
+        Route("/api/runs/{agent}/{folder}/export", g(export_run)),
+        Route("/api/exports/check", g(export_check)),
+        Route("/api/evidence/check", g(evidence_check)),
         Route("/api/runs/{agent}/{folder}/input", g(run_input)),
         Route("/api/runs/{agent}/{folder}/result", g(run_result)),
         Route("/api/servers", g(servers, T)),

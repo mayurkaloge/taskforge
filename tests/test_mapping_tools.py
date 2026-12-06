@@ -86,7 +86,7 @@ async def test_generic_agent_builds_sql_from_the_uploaded_sheet(sheet, anyio_bac
                              model=FunctionModel(outer_model), toolsets=[catalog, tools])
     assert result.output.sql == SQL and [c.status for c in result.output.columns] == ["mapped"] * 3
     assert [c.name for c in result.tool_calls] == ["read_mapping_sheet", "ssm_to_sql"]
-    assert len(runs) == 1 and [c.name for c in runs[0].tool_calls] == ["get_table_columns"]
+    assert len(runs) == 1 and [c.name for c in runs[0].result.tool_calls] == ["get_table_columns"]
     assert outer.output_files(result.output) == {"output.sql": SQL}
 
 

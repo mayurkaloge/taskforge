@@ -12,10 +12,12 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import (
-    JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text, case, create_engine, func, inspect,
+    JSON, Boolean, Column, DateTime, Float, ForeignKey, Index, Integer, MetaData, String, Table, Text, case, create_engine, func, inspect,
     select, text,
 )
 from sqlalchemy import event
+
+from agents.runtime.evidence import GENESIS, ChainCheck, ChainRecord, check_chain
 
 METADATA = MetaData()
 JOBS = Table(
@@ -59,6 +61,8 @@ RUNS = Table(
     Column("reserved", Float),
     Column("resumed", Integer),
     Column("durable", Boolean),
+    Column("record_hash", String(64)),
+    Column("record_previous", String(64)),
 )
 TOKENS = Table(
     "tokens", METADATA,
@@ -149,6 +153,8 @@ ACTIONS = Table(
     Column("target", String(200), index=True),
     Column("detail", JSON),
     Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+    Column("record_hash", String(64)),
+    Column("record_previous", String(64)),
 )
 DECISIONS = Table(
     "decisions", METADATA,
@@ -185,6 +191,22 @@ SCHEDULES = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("updated_at", DateTime(timezone=True), nullable=False),
 )
+EVIDENCE = Table(
+    "evidence", METADATA,
+    Column("seq", Integer, primary_key=True, autoincrement=True),
+    Column("kind", String(20), nullable=False, index=True),
+    Column("ref", String(280), nullable=False, index=True),
+    Column("previous", String(64)),
+    Column("payload", JSON, nullable=False),
+    Column("hash", String(64), nullable=False, index=True),
+    Column("created_at", DateTime(timezone=True), nullable=False, index=True),
+)
+Index("evidence_previous_unique", EVIDENCE.c.previous, unique=True)
+EVIDENCE_HEAD = Table(
+    "evidence_head", METADATA,
+    Column("id", Integer, primary_key=True, autoincrement=False),
+    Column("hash", String(64), nullable=False),
+)
 FINISHED = ("ok", "partial", "declined", "failed", "interrupted")
 
 
@@ -204,10 +226,12 @@ def _row(row) -> dict[str, Any]:
 
 def _sqlite_wal(dbapi_connection, _record) -> None:
     """A SQLite file in write-ahead mode: readers never wait for a writer, and a commit is one append (synced at
-    checkpoints, not at every commit: a power cut can lose the last commits, never corrupt the file)."""
+    checkpoints, not at every commit: a power cut can lose the last commits, never corrupt the file). A writer that
+    meets another waits its turn (the evidence chain needs that: see ``_chain_lock``) instead of failing at once."""
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA journal_mode=WAL")
     cursor.execute("PRAGMA synchronous=NORMAL")
+    cursor.execute("PRAGMA busy_timeout=5000")
     cursor.close()
 
 
@@ -220,6 +244,7 @@ class Store:
         self._open: contextvars.ContextVar[Any] = contextvars.ContextVar(f"store-batch-{id(self)}", default=None)
         METADATA.create_all(self.engine)
         self._add_new_columns()
+        self._seed_head()
 
     @contextlib.contextmanager
     def _begin(self):
@@ -252,6 +277,24 @@ class Store:
         with self.engine.connect() as c:
             c.execute(text("SELECT 1"))
 
+    def _seed_head(self) -> None:
+        """The single chain-head row, made once: every chain writer updates it, which serialises them (see _chain_lock).
+        On a database that already has ledger rows (from before the head table), it starts at their real head, so the
+        chain continues instead of forking at the first new write."""
+        with self._begin() as c:
+            if c.execute(select(EVIDENCE_HEAD).limit(1)).first() is None:
+                head = c.execute(select(EVIDENCE.c.hash).order_by(EVIDENCE.c.seq.desc()).limit(1)).scalar() or GENESIS
+                c.execute(EVIDENCE_HEAD.insert().values(id=1, hash=head))
+
+    def _chain_lock(self, c) -> str:
+        """Take the chain write-lock and return the head hash. The single head row is updated first (a no-op write
+        that still takes the row's write lock), so a second writer's update waits for this transaction to commit
+        (SQLite's write lock; Postgres's row lock) and reads the new head after it — read-head-and-insert can no
+        longer interleave. A fork that slips through anyway (a writer that read the head outside the lock) is
+        refused by the unique index on ``evidence.previous``."""
+        c.execute(EVIDENCE_HEAD.update().where(EVIDENCE_HEAD.c.id == 1).values(hash=EVIDENCE_HEAD.c.hash))
+        return c.execute(select(EVIDENCE_HEAD.c.hash).where(EVIDENCE_HEAD.c.id == 1)).scalar() or GENESIS
+
     def _add_new_columns(self) -> None:
         """Columns added since a database was made (nullable ones only): added in place, the rows kept."""
         found = inspect(self.engine)
@@ -261,6 +304,22 @@ class Store:
                 for col in table.columns:
                     if col.name not in have and col.nullable:
                         c.execute(text(f'ALTER TABLE {table.name} ADD COLUMN "{col.name}" {col.type.compile(dialect=self.engine.dialect)}'))
+            self._ensure_indexes(c, found)
+
+    def _ensure_indexes(self, c, found) -> None:
+        """Indexes added since a database was made (create_all makes missing tables but not missing indexes on
+        existing ones): created if absent, rows kept. Another Studio starting at the same moment may create one
+        first — that race ends with the index there either way. Anything else is a start-up failure: the chain's
+        unique backstop must exist before writes."""
+        for table in METADATA.sorted_tables:
+            for index in table.indexes:
+                if index.name in {i["name"] for i in found.get_indexes(table.name)}:
+                    continue
+                try:
+                    index.create(c)
+                except Exception:
+                    if index.name not in {i["name"] for i in inspect(self.engine).get_indexes(table.name)}:
+                        raise
 
     def create_job(self, title: str, agent: str, by: str | None = None, kind: str = "work") -> str:
         job_id = f"j-{secrets.token_hex(4)}"
@@ -298,9 +357,17 @@ class Store:
                 request: str | None = None, input: Any = None, uploads: list[str] | None = None, status: str = "queued",
                 by: str | None = None) -> None:
         with self._begin() as c:
+            previous = self._chain_lock(c)
+            record = ChainRecord(seq=0, previous=previous or GENESIS, payload={"kind": "run", "run": run_id, "agent": agent,
+                                                                               "model": model, "job": job_id, "parent": parent_id,
+                                                                               "status": status})
+            c.execute(EVIDENCE.insert().values(kind="run", ref=run_id, previous=record.previous, payload=record.payload,
+                                               hash=record.hash, created_at=_now()))
+            c.execute(EVIDENCE_HEAD.update().where(EVIDENCE_HEAD.c.id == 1).values(hash=record.hash))
             c.execute(RUNS.insert().values(id=run_id, job_id=job_id, parent_id=parent_id, agent=agent, model=model, status=status,
                                            request=request, input=input, uploads=uploads or [], cost_estimated=False,
-                                           accepted=False, created_at=_now(), started_by=by))
+                                           accepted=False, created_at=_now(), started_by=by,
+                                           record_hash=record.hash, record_previous=record.previous))
             self._touch(c, job_id)
 
     def update_run(self, run_id: str, **fields: Any) -> None:
@@ -313,7 +380,11 @@ class Store:
     def run(self, run_id: str) -> dict[str, Any] | None:
         with self.engine.connect() as c:
             row = c.execute(select(RUNS).where(RUNS.c.id == run_id)).first()
-        return _row(row) if row else None
+        if row is None:
+            return None
+        r = _row(row)
+        return {"hash": r["record_hash"], "previous": r["record_previous"] or GENESIS,
+                **{k: v for k, v in r.items() if k not in ("record_hash", "record_previous")}}
 
     def runs(self, limit: int = 50, by: str | None = None) -> list[dict[str, Any]]:
         """The latest runs; ``by``: only those that person started."""
@@ -507,12 +578,31 @@ class Store:
         with self._begin() as c:
             c.execute(DECISIONS.insert().values(job_id=job_id, run_id=run_id, key=key, version=version, decision=decision,
                                                 reason=(reason or "").strip() or None, decided_by=by, created_at=_now()))
+            previous = self._chain_lock(c)
+            record = ChainRecord(seq=0, previous=previous,
+                                 payload={"kind": "decision", "run": run_id, "job": job_id, "key": key, "version": version,
+                                          "decision": decision, "reason": (reason or "").strip() or None, "by": by})
+            c.execute(EVIDENCE.insert().values(kind="decision", ref=run_id, previous=record.previous, payload=record.payload,
+                                               hash=record.hash, created_at=_now()))
+            c.execute(EVIDENCE_HEAD.update().where(EVIDENCE_HEAD.c.id == 1).values(hash=record.hash))
             self._touch(c, job_id)
 
     def decisions(self, job_id: str) -> list[dict[str, Any]]:
         """Every decision on the job's results, oldest first."""
         with self.engine.connect() as c:
             return [_row(r) for r in c.execute(select(DECISIONS).where(DECISIONS.c.job_id == job_id).order_by(DECISIONS.c.id))]
+
+    def export_of_manifest(self, manifest_sha256: str) -> dict[str, Any] | None:
+        """The export_run record made for a bundle with this manifest hash, latest first — how a
+        recipient confirms a bundle against the Studio that issued it (GET /api/exports/check)."""
+        with self.engine.connect() as c:
+            for r in [_row(a) for a in c.execute(select(ACTIONS).where(ACTIONS.c.action == "export_run")
+                                                .order_by(ACTIONS.c.id.desc()))]:
+                detail = r.get("detail") or {}
+                if isinstance(detail, dict) and detail.get("manifest_sha256") == manifest_sha256:
+                    at = r.get("created_at")
+                    return {**r, "created_at": at.isoformat() if hasattr(at, "isoformat") else at}
+        return None
 
     def add_token(self, name: str, role: str, hash_: str, by: str | None = None) -> str:
         token_id = f"t-{secrets.token_hex(4)}"
@@ -559,8 +649,15 @@ class Store:
 
     def log(self, user_id: str | None, user_name: str | None, action: str, target: str | None = None, detail: Any = None) -> None:
         with self._begin() as c:
+            previous = self._chain_lock(c)
+            record = ChainRecord(seq=0, previous=previous or GENESIS, payload={"kind": "action", "user_id": user_id,
+                                                                               "user_name": user_name, "action": action,
+                                                                               "target": target, "detail": detail})
+            c.execute(EVIDENCE.insert().values(kind="action", ref=target or "", previous=record.previous,
+                                               payload=record.payload, hash=record.hash, created_at=_now()))
+            c.execute(EVIDENCE_HEAD.update().where(EVIDENCE_HEAD.c.id == 1).values(hash=record.hash))
             c.execute(ACTIONS.insert().values(user_id=user_id, user_name=user_name, action=action, target=target, detail=detail,
-                                              created_at=_now()))
+                                              created_at=_now(), record_hash=record.hash, record_previous=record.previous))
 
     def actions(self, limit: int = 200, target: str | None = None, about: str | None = None,
                 kinds: tuple[str, ...] | None = None) -> list[dict[str, Any]]:
@@ -596,7 +693,80 @@ class Store:
         with self.engine.connect() as c:
             total = c.execute(select(func.count()).select_from(ACTIONS).where(*where)).scalar() or 0
             rows = [_row(r) for r in c.execute(select(ACTIONS).where(*where).order_by(ACTIONS.c.id.desc()).limit(limit).offset(offset))]
-        return rows, int(total)
+        return [{"hash": r["record_hash"], "previous": r["record_previous"] or GENESIS, **{k: v for k, v in r.items()
+                                                                                        if k not in ("record_hash", "record_previous")}}
+                for r in rows], int(total)
+
+    def record_evidence(self, run_id: str, payloads: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Chain a finished run's evidence records onto the ledger, in order: the run's own capture first,
+        then one per assistant run inside it as a tool, keyed on the same run identity (``<run>#1``,
+        ``<run>#2``, ...). Each payload is hashed as given — redact before calling. Returns the records as
+        written, with their chain position, link and hash."""
+        written: list[dict[str, Any]] = []
+        with self._begin() as c:
+            previous = self._chain_lock(c)
+            for i, payload in enumerate(payloads):
+                record = ChainRecord(seq=0, previous=previous, payload=payload)
+                ref = run_id if i == 0 else f"{run_id}#{i}"
+                c.execute(EVIDENCE.insert().values(kind=str(payload.get("kind") or "evidence"), ref=ref, previous=record.previous,
+                                                   payload=record.payload, hash=record.hash, created_at=_now()))
+                previous = record.hash
+                written.append({"ref": ref, "previous": record.previous, "payload": record.payload, "hash": record.hash})
+            c.execute(EVIDENCE_HEAD.update().where(EVIDENCE_HEAD.c.id == 1).values(hash=previous))
+        return written
+
+    def run_evidence(self, run_id: str) -> list[dict[str, Any]]:
+        """A run's evidence records, oldest first: its own capture (``ref`` the run id) and one per
+        assistant run inside it as a tool (``ref`` ``<run>#n``)."""
+        with self.engine.connect() as c:
+            return [_row(r) for r in c.execute(select(EVIDENCE)
+                                               .where((EVIDENCE.c.ref == run_id)
+                                                      | EVIDENCE.c.ref.startswith(f"{run_id}#", autoescape=True))
+                                               .order_by(EVIDENCE.c.seq))]
+
+    def chain_check(self, *, page: int = 5_000) -> dict[str, Any]:
+        """Walk the whole evidence ledger — actions, runs and captures — and check every record's hash and
+        its link to the one before, then that the activity-log and run rows still match what was chained
+        for them. Reads the ledger in pages of ``page`` records so a long ledger is never held in memory
+        all at once. ``ok`` is False and ``broken_at`` the seq of the first record that does not fit: an
+        edit of a past record lands on the record itself, a deletion on the one after it. ``head`` is the
+        hash the walk ended on — the value to anchor outside the database (see the evidence module's notes
+        on what the chain does not cover)."""
+        checked = 0
+        walk: ChainCheck | None = None
+        after = -1
+        with self.engine.connect() as c:
+            actions = {r["record_hash"]: r for r in
+                       [_row(a) for a in c.execute(select(ACTIONS).where(ACTIONS.c.record_hash.is_not(None)))]}
+            runs = {r["record_hash"]: r for r in
+                    [_row(a) for a in c.execute(select(RUNS).where(RUNS.c.record_hash.is_not(None)))]}
+            while True:
+                rows = [_row(r) for r in c.execute(select(EVIDENCE).where(EVIDENCE.c.seq > after).order_by(EVIDENCE.c.seq).limit(page))]
+                if not rows:
+                    break
+                records = [ChainRecord(seq=int(r["seq"]), previous=r["previous"] or GENESIS, payload=r["payload"], hash=r["hash"])
+                           for r in rows]
+                walk = check_chain(records, before=walk)
+                if not walk.ok:
+                    return {"ok": False, "checked": walk.checked, "broken_at": walk.broken_at, "why": walk.why, "head": None}
+                checked, after = walk.checked, int(rows[-1]["seq"])
+                for r in records:
+                    p = r.payload
+                    if p.get("kind") == "action":
+                        row = actions.get(r.hash)
+                        if row is None:
+                            return {"ok": False, "checked": r.seq, "broken_at": r.seq,
+                                    "why": "the activity-log entry this record chained is gone", "head": None}
+                        if (row["user_id"], row["user_name"], row["action"], row["target"], row["detail"]) != \
+                                (p.get("user_id"), p.get("user_name"), p.get("action"), p.get("target"), p.get("detail")):
+                            return {"ok": False, "checked": r.seq, "broken_at": r.seq,
+                                    "why": "the activity-log entry no longer matches its chained record (edited)", "head": None}
+                    elif p.get("kind") == "run":
+                        if r.hash not in runs:
+                            return {"ok": False, "checked": r.seq, "broken_at": r.seq,
+                                    "why": "the run this record chained is gone", "head": None}
+        return {"ok": True, "checked": checked, "broken_at": None, "why": None,
+                "head": walk.last_hash if walk else GENESIS}
 
     def work_of_runs(self, run_ids: list[str]) -> dict[str, dict[str, Any]]:
         """Each run's piece of work: its id and title, for saying what an action on a run was about."""

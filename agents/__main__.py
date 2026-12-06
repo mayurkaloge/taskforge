@@ -22,8 +22,8 @@ from pydantic import ValidationError
 from pydantic_ai.messages import ModelRequest, ModelResponse, RetryPromptPart
 
 from agents.runtime import (
-    AgentDefinition, AgentRequest, DefinitionError, OutputType, RunResult, check_server, definition_files, discover, install_redaction, listen, load_agent,
-    load_data_policy, load_pins, load_servers, load_tools, redact, run_agent, server_toolset, total_cost,
+    AgentDefinition, AgentRequest, DefinitionError, OutputType, RunResult, SubRun, check_server, definition_files, discover, install_redaction, listen,
+    load_agent, load_data_policy, load_pins, load_servers, load_tools, redact, run_agent, server_toolset, total_cost,
 )
 from agents.runtime.servers import listed_fingerprint, save_pins
 from agents.models import build_model, check_model, correlation_headers, missing_env, model_folder, model_settings
@@ -289,7 +289,7 @@ def run_cost(messages) -> float | None:
         return None
 
 
-def run_summary(result: RunResult, model: str, redactor, sub_runs: list[RunResult]) -> dict[str, Any]:
+def run_summary(result: RunResult, model: str, redactor, sub_runs: list[SubRun]) -> dict[str, Any]:
     def one(r: RunResult) -> dict[str, Any]:
         feedback = [redactor(p.model_response()) for m in r.messages if isinstance(m, ModelRequest) for p in m.parts
                     if isinstance(p, RetryPromptPart) and p.tool_name and p.tool_name.startswith("final_result")]
@@ -298,7 +298,7 @@ def run_summary(result: RunResult, model: str, redactor, sub_runs: list[RunResul
                 "usage": {"requests": r.usage.requests, "input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens,
                           "cost": run_cost(r.messages), "seconds": round(r.elapsed_s, 1)}}
 
-    runs = [one(result)] + [one(r) for r in sub_runs]
+    runs = [one(result)] + [one(sub.result) for sub in sub_runs]
     costs = [r["usage"]["cost"] for r in runs]
     return {"model": model, "declined": result.declined, "run": runs[0], "tool_runs": runs[1:],
             "total": {"requests": sum(r["usage"]["requests"] for r in runs),
@@ -348,7 +348,7 @@ async def run(d: AgentDefinition, args) -> int:
             return 2
     if not args.skip_preflight and not await preflight(model, args.tools, d.spec.tool_allowlist):
         return 2
-    sub_runs: list[RunResult] = []
+    sub_runs: list[SubRun] = []
     out = Path(args.out) / d.spec.name / f"{model_folder(model)}-{time.strftime('%Y%m%d-%H%M%S')}-{os.urandom(2).hex()}"
     headers = correlation_headers(f"{d.spec.name}/{out.name}", d.spec.name, d.fingerprint(model), "cli")
     try:
