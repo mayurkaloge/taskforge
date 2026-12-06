@@ -195,10 +195,12 @@ def _legacy_fingerprint(description: str | None, schema: dict[str, Any] | None) 
 
 def pin_matches(pin: str, description: str | None, schema: dict[str, Any] | None,
                 approved: dict[str, Any] | None = None) -> bool:
-    """Whether a tool still matches its pin. A pin made before descriptions were whitespace-normalised holds while the
-    server still lists the approved words and schema: ``approved`` is the tool's snapshot, which keeps the description
-    as it was approved, whatever indent this Python's docstrings carry."""
-    if fingerprint(description, schema) == pin:
+    """Whether a tool still matches its pin: the pin's hash of the description as listed today (whitespace within it
+    does not count since normalisation, and matched exactly before it), or, for pins made before descriptions were
+    whitespace-normalised, the approved words and schema from ``approved`` — the tool's snapshot, which keeps the
+    description as it was approved, whatever indent this Python's docstrings carry. The snapshot is only needed for
+    pins made on another Python's docstring indent; a pin matches outright when this Python lists the approved text."""
+    if fingerprint(description, schema) == pin or _legacy_fingerprint(description, schema) == pin:
         return True
     if not approved:
         return False

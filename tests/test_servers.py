@@ -254,6 +254,22 @@ async def test_a_pin_made_before_whitespace_was_normalised_still_holds(anyio_bac
     assert check.ok and "match their pins" in check.detail
 
 
+@pytest.mark.anyio
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+async def test_a_legacy_pin_without_a_snapshot_still_holds_on_the_python_that_made_it(anyio_backend):
+    # snapshots are optional: a pin made here matches the text this Python lists, multi-line or not, without one
+    srv = fake_server("Look up a name\n        in the fake directory.")
+    [tool] = [t for t in (await check_server(FAKE, [], {}, client=srv)).listed if t["name"] == "lookup"]
+    pin = legacy_pin(tool["description"], tool["input_schema"])
+    check = await check_server(FAKE, ["lookup"], {"lookup": pin}, client=srv)
+    assert check.ok and "match their pins" in check.detail
+    toolset = server_toolset(FAKE, ["lookup"], {"lookup": pin}, client=srv)
+    seen = []
+    with listen(seen.append):
+        result = await run_agent(spec("lookup"), {"request": "go"}, model=calling(("lookup", {"name": "ada"})), toolsets=[toolset])
+    assert result.output.answer == "done" and not [e for e in seen if e["type"] == "tool_blocked"]
+
+
 def test_a_run_connects_only_to_the_servers_its_tools_need(monkeypatch):
     assert server_needs(frozenset({"read_mapping_sheet", "find_tables"})) == {}
     assert server_needs(frozenset({"preview_data_asset", "find_tables"})) == {"meridian": {"preview_data_asset"}}

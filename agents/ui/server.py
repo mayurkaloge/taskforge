@@ -1934,8 +1934,6 @@ class Studio:
         agents = self.agents()
         for t in listed:
             info = approved.get(t["name"])
-            from agents.runtime.servers import pin_matches
-
             changed = info is not None and t["name"] in pins and not pin_matches(pins[t["name"]], t.get("description"), t.get("input_schema"), before.get(t["name"]))
             called = info.name if info else t["name"]
             out["tools"].append({**t, "approved": info is not None, "label": info.label if info else "", "group": info.group if info else "",

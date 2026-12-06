@@ -23,6 +23,14 @@
   Tests: three new in tests/test_servers.py (`test_the_fingerprint_ignores_whitespace_within_the_description`,
   `test_a_pin_holds_when_the_server_lists_the_same_words_with_different_whitespace`,
   `test_a_pin_made_before_whitespace_was_normalised_still_holds`); all three fail before the change and pass after.
+- review fix on the same branch: a pin whose snapshot was not kept (19 of the 34 pins in tool_pins.json) was blocked by
+  the normalisation — `pin_matches()` now also accepts a pin when the legacy (strip-only) hash of the description and
+  schema *as listed today* equals it, exactly the baseline check, so every existing pin stays valid on the Python it
+  was made on with or without a snapshot; the snapshot bridge only covers pins made on another Python's docstring
+  indent. The Tools-page drift check import moved out of the loop, and `--pin`'s "changed since the last pin" report
+  goes through `pin_matches()` so it does not list unchanged tools. New test:
+  `test_a_legacy_pin_without_a_snapshot_still_holds_on_the_python_that_made_it` (legacy pin, multi-line description, no
+  snapshot — fails before, passes after).
   Suite: 608 passed + 1 pre-existing flake (tests/test_trust.py::test_each_status_follows_from_the_cases_and_the_last_report,
   intermittent at baseline) on CPython 3.11.18; 609 passed on CPython 3.13.18, where the two knowledge pin tests failed
   before the change.
