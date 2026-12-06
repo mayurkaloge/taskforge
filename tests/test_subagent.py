@@ -56,7 +56,8 @@ async def test_sub_agent_runs_inside_the_outer_agent(tmp_path, anyio_backend):
     tool = agent_as_tool(inner, model=FunctionModel(inner_model("echoed")), runs=runs)
     result = await run_agent(outer.spec, AgentRequest(request="go"), model=FunctionModel(outer_model), toolsets=[tool])
     assert result.output.answer == "tool said: {'answer': 'echoed', 'citations': [], 'answered': True, 'open_questions': [], 'out_of_scope': None}"
-    assert [c.name for c in result.tool_calls] == ["echo"] and len(runs) == 1 and isinstance(runs[0].output, AnswerResult)
+    assert [c.name for c in result.tool_calls] == ["echo"] and len(runs) == 1 and isinstance(runs[0].result.output, AnswerResult)
+    assert runs[0].definition is inner, "the sub-run keeps the definition that ran, for evidence capture"
 
 
 @pytest.mark.anyio

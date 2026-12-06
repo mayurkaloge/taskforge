@@ -15,7 +15,7 @@ from pydantic_ai.models import Model
 from pydantic_ai.toolsets import AbstractToolset, FunctionToolset
 
 from packs.data_engineering.outputs.sql import SqlResult
-from agents.runtime import AgentDefinition, Check, RunResult, ValidationContext, ValidationIssue, redact, run_agent
+from agents.runtime import AgentDefinition, Check, RunResult, SubRun, ValidationContext, ValidationIssue, redact, run_agent
 from packs.data_engineering.specs.ssm_branch_sql import SsmBranch
 
 GENERATOR = "ssm_to_sql"
@@ -86,12 +86,14 @@ def mapping_toolset(
     model: Model | str = "",
     toolsets: Sequence[AbstractToolset[Any]] = (),
     secrets: Iterable[str] = (),
-    runs: list[RunResult[Any]] | None = None,
+    runs: list[SubRun] | None = None,
     budget_usd: float | None = None,
     toolset_id: str = "mapping",
 ) -> FunctionToolset[Any]:
     """``files`` maps the names the agent may read to paths. ``branch_tool`` is the ssm-branch-sql definition.
-    ``budget_usd`` caps what all ssm_to_sql calls of one run may spend together (each call also keeps its own cap)."""
+    ``budget_usd`` caps what all ssm_to_sql calls of one run may spend together (each call also keeps its own cap).
+    ``runs`` collects every sub-run as a SubRun — the definition that ran with its RunResult — for usage and
+    evidence by the caller."""
     rows: dict[str, dict[str, str]] = {}
     spent = [0.0]
     secrets = tuple(secrets)
@@ -145,7 +147,7 @@ def mapping_toolset(
             return {"failed": True, "error": redact(f"{type(e).__name__}: {e}", secrets)[:500] + ". " + ON_FAILURE}
         spent[0] += _cost(result)
         if runs is not None:
-            runs.append(result)
+            runs.append(SubRun(definition=branch_tool, result=result))
         return result.output.model_dump()
 
     return toolset

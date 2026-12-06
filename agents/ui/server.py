@@ -41,7 +41,7 @@ from agents.runtime import (
     load_data_policy, load_pins, load_servers, load_tools, reachable_data, redact, run_agent, server_toolset, total_cost,
 )
 from agents.runtime.definition import default_domain, domain_preamble, find_definition
-from agents.runtime.evidence import GENESIS, ChainRecord, capture_payload, messages_json, to_json_line, tool_results_json
+from agents.runtime.evidence import GENESIS, ChainRecord, SubRun, capture_payload, messages_json, redact_payload, to_json_line, tool_results_json
 from agents.runtime.packs import enabled_packs, pack_of
 from agents.runtime.yamlfast import safe_load
 from agents.runtime.local import provided
@@ -1183,20 +1183,26 @@ class Studio:
                                               "served": o.get("served"), "error": (o.get("error") or None) and str(o["error"])[:300]}})
                     self.watch_signals(d.spec.name)
 
-    def _capture(self, run: Run, d, result: RunResult, sub_runs: list[RunResult]) -> None:
+    def _capture(self, run: Run, d, model: str, result: RunResult | None, sub_runs: list[SubRun]) -> None:
         """A finished run's evidence inputs, prepared for the ledger: the run's own capture (complete model
         messages, tool results, the definition text and version that produced it), then one per assistant run
-        inside it as a tool. Written with the run's outcome in one transaction by ``_save_outcome``; a failure
-        to prepare is logged, never raised: evidence must not break the run it describes."""
+        inside it as a tool, each naming that assistant and its definition version. Written with the run's
+        outcome in one transaction by ``_save_outcome``; a failure to prepare is logged, never raised: evidence
+        must not break the run it describes. Failed runs are captured too — the runs that went wrong are the
+        ones evidence is for — with what the run got through (``result`` None) and the error in the outcome."""
         try:
             definition = {"name": d.spec.name, "yaml": self.redact(d.text), "version": run.version}
             payloads = [capture_payload(run=run.id, agent=d.spec.name, definition=definition,
-                                        messages=messages_json(result.messages),
-                                        tool_results=tool_results_json(result.tool_calls))]
-            for r in sub_runs:
-                payloads.append(capture_payload(run=run.id, index=len(payloads), agent="",
-                                                messages=messages_json(r.messages), tool_results=tool_results_json(r.tool_calls)))
-            run.evidence = [json.loads(self.redact(json.dumps(p, default=str))) for p in payloads]
+                                        messages=messages_json(result.messages) if result else [],
+                                        tool_results=tool_results_json(result.tool_calls) if result else [])]
+            for sub in sub_runs:
+                inner = {"name": sub.definition.spec.name, "yaml": self.redact(sub.definition.text),
+                         "version": sub.definition.fingerprint(model)}
+                payloads.append(capture_payload(run=run.id, index=len(payloads), agent=sub.definition.spec.name,
+                                                definition=inner, messages=messages_json(sub.result.messages),
+                                                tool_results=tool_results_json(sub.result.tool_calls)))
+            run.evidence = [json.loads(self.redact(json.dumps(redact_payload(p, self.secrets), default=str)))
+                            for p in payloads]
         except Exception as e:
             self.log_error(f"run {run.id}", self.redact(f"its evidence wasn't captured: {_plain(e)}")[:500])
 
@@ -1355,6 +1361,7 @@ class Studio:
         events: list[dict[str, Any]] = []
         parts = Parts()
         spans = tracing.Spans(run.span)
+        sub_runs: list[SubRun] = []
 
         def listener(event: dict[str, Any]) -> None:
             event = json.loads(self.redact(json.dumps(event, default=str)))
@@ -1369,7 +1376,6 @@ class Studio:
                 push({"type": "preflight", "ok": ok, "lines": lines, "depth": 0, "t": time.time()})
                 if not ok:
                     raise RuntimeError("preflight failed: nothing was sent to the model")
-            sub_runs: list[RunResult] = []
             user = getattr(run, "user", None)
             toolsets = build_toolsets(d.spec.tool_allowlist, self.tools, files, build_model(model, run.headers), secrets=self.secrets,
                                       runs=sub_runs, user=user.identity() if user else None, run=True)
@@ -1377,7 +1383,7 @@ class Studio:
             with listen(listener):
                 result = await run_agent(d.spec, agent_input, model=build_model(model, run.headers), toolsets=toolsets,
                                          usage_limits=d.usage_limits, model_settings=model_settings(model), files=files)
-            summary = run_summary(result, model, self.redact, sub_runs)
+            summary = run_summary(result, model, self.redact, [sub.result for sub in sub_runs])
             summary["total"]["cost"] = total_cost(events)
             summary["served"] = list(result.served)
             status = "declined" if result.declined else "partial" if parts.incomplete else "ok"
@@ -1388,7 +1394,7 @@ class Studio:
             for name, text in out_files.items():
                 (run.folder / name).write_text(self.redact(text), encoding="utf-8")
             (run.folder / "run.json").write_text(self.redact(json.dumps(summary, indent=2)), encoding="utf-8")
-            self._capture(run, d, result, sub_runs)
+            self._capture(run, d, model, result, sub_runs)
             run.outcome = {"status": status, "cost": summary["total"]["cost"], "requests": _requests(events), "declined": result.declined,
                            "served": _served(events)}
             push({"type": "done", "ok": True, "status": status, "declined": result.declined, "output": output, "files": out_files,
@@ -1409,6 +1415,7 @@ class Studio:
                            "served": _served(events)}
             push({"type": "done", "ok": False, "status": "failed", "error": msg, "cost": cost, "parts": [_part_line(p) for p in parts.done],
                   "job": run.job, "depth": 0, "t": time.time()})
+            self._capture(run, d, model, None, sub_runs)
             if isinstance(e, asyncio.CancelledError):
                 raise
         finally:
@@ -1807,15 +1814,23 @@ class Studio:
 
     def run_evidence(self, run_id: str) -> dict[str, Any]:
         """A run's full evidence: its capture record — the complete model messages, the tool results, and the
-        definition text and version that produced it — with the chain position and hash it was written under."""
-        own = next((r for r in self.store.run_evidence(run_id) if r["payload"].get("kind") == "capture"), None)
+        definition text and version that produced it — with the chain position and hash it was written under,
+        then ``nested``, one entry per assistant run inside it as a tool, each naming that assistant and its
+        definition version, chained after the run's own capture under the same run identity."""
+        records = self.store.run_evidence(run_id)
+        own = next((r for r in records if r["payload"].get("kind") == "capture" and r["payload"].get("index", 0) == 0), None)
         if own is None:
             raise ValueError(f"run {run_id!r} has no evidence captured")
         payload = own["payload"]
+        nested = [{"ref": r["ref"], "seq": r["seq"], "hash": r["hash"], "previous": r["previous"] or GENESIS,
+                   "agent": r["payload"].get("agent"), "version": (r["payload"].get("definition") or {}).get("version"),
+                   "definition": r["payload"].get("definition"), "messages": r["payload"].get("messages") or [],
+                   "tool_results": r["payload"].get("tool_results") or []}
+                  for r in records if r["payload"].get("kind") == "capture" and r["payload"].get("index", 0) != 0]
         return {"run": run_id, "seq": own["seq"], "hash": own["hash"], "previous": own["previous"] or GENESIS,
                 "agent": payload.get("agent"), "version": (payload.get("definition") or {}).get("version"),
                 "definition": payload.get("definition"), "messages": payload.get("messages") or [],
-                "tool_results": payload.get("tool_results") or []}
+                "tool_results": payload.get("tool_results") or [], "nested": nested}
 
     def run_result(self, run_id: str) -> dict[str, Any]:
         """What a finished run produced, for the page of the work it belongs to: its result, the files it wrote (a query, a
@@ -2697,7 +2712,10 @@ def create_app(studio: Studio) -> Starlette:
         return Response("\n".join(records) + ("\n" if records else ""), media_type="application/x-ndjson")
 
     async def evidence_check(request: Request):
-        return JSONResponse(studio.store.chain_check())
+        user = request.state.user
+        if not user.can("admin"):
+            return JSONResponse({"error": f"this needs the admin role; {user.name} is a {user.role}"}, status_code=403)
+        return JSONResponse(await asyncio.to_thread(studio.store.chain_check))
 
     async def servers(request: Request):
         return JSONResponse(studio.servers())
