@@ -18,6 +18,7 @@ import sys
 import tempfile
 import threading
 import time
+from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Route
+from starlette.concurrency import run_in_threadpool
 
 from agents.runtime import addresses as address_rules
 from agents.__main__ import (
@@ -1880,6 +1882,9 @@ class Studio:
         files = export.bundle(job=job, run=run, output=output, evidence_rows=rows, lines=lines,
                               signed_off_by=self.redact(names.get(run.get("accepted_by") or "", run.get("accepted_by") or "")),
                               exported_by=self.redact(names.get(user.id, user.id) if user else ""))
+        manifest_sha256 = hashlib.sha256(files[export.MANIFEST]).hexdigest()
+        self.store.log(user.id if user else None, user.name if user else None, "export_run", run_id,
+                       {"manifest_sha256": manifest_sha256})
         return export.zip_bytes(files), run["id"].replace("/", "-") + ".zip"
 
     SOURCE_ENV = "SOURCE_"
@@ -2749,9 +2754,19 @@ def create_app(studio: Studio) -> Starlette:
 
     async def export_run(request: Request):
         rid = run_id(request)
-        body, name = studio.export_pack(rid, request.state.user)
+        body, name = await run_in_threadpool(studio.export_pack, rid, request.state.user)
         return Response(body, media_type="application/zip",
-                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+                        headers={"Content-Disposition": f'attachment; filename="{quote(name, safe="")}"'})
+
+    async def export_check(request: Request):
+        # how the holder of a bundle confirms it against the Studio that issued it: the export_run
+        # ledger entry carries the manifest's sha256, which the holder cannot recompute onto other content
+        manifest_sha256 = request.query_params.get("manifest_sha256", "").strip()
+        found = studio.store.export_of_manifest(manifest_sha256) if manifest_sha256 else None
+        if found is None:
+            return JSONResponse({"found": False, "manifest_sha256": manifest_sha256 or None})
+        return JSONResponse({"found": True, "manifest_sha256": manifest_sha256, "run": found.get("target"),
+                             "exported_by": found.get("user_name"), "exported_at": found.get("created_at")})
 
     async def servers(request: Request):
         return JSONResponse(studio.servers())
@@ -2882,7 +2897,8 @@ def create_app(studio: Studio) -> Starlette:
         Route("/api/runs/{agent}/{folder}/tool-calls", g(tool_calls)),
         Route("/api/runs/{agent}/{folder}/evidence", g(run_evidence)),
         Route("/api/runs/{agent}/{folder}/evidence.jsonl", g(run_evidence_lines)),
-        Route("/api/runs/{agent}/{folder}/export", g(export_run, log="export_run")),
+        Route("/api/runs/{agent}/{folder}/export", g(export_run)),
+        Route("/api/exports/check", g(export_check)),
         Route("/api/evidence/check", g(evidence_check)),
         Route("/api/runs/{agent}/{folder}/input", g(run_input)),
         Route("/api/runs/{agent}/{folder}/result", g(run_result)),

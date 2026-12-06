@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import re
 import zipfile
 import xml.sax.saxutils as xml
 from datetime import datetime, timezone
@@ -29,10 +30,13 @@ from agents.runtime.evidence import GENESIS, ChainRecord, to_json_line
 MANIFEST = "manifest.json"
 EXPORT_KIND = "taskforge-export"
 VERIFY_NOTE = ("Every file in this bundle is hashed in manifest.json, and the evidence records form a hash chain of "
-               "their own. To check the bundle has not changed since export, run the verifier that ships with "
-               "Taskforge, with no Studio running:\n\n    python verify_pack.py export-<run>.zip\n\nIt checks each "
-               "file against the manifest and walks the chain over the evidence records, naming the first place "
-               "where the bundle no longer holds together.")
+               "their own, tied to the hashes the issuing Studio's ledger holds. To check the bundle has not changed "
+               "since export, run the verifier that ships with Taskforge, with no Studio running:\n\n    python "
+               "verify_pack.py export-<run>.zip\n\nIt checks each file against the manifest and walks the chain over "
+               "the evidence records, naming the first place where the bundle no longer holds together. A clean pass "
+               "says the bundle is internally consistent; to confirm it is the bundle the Studio issued, ask the "
+               "Studio that exported it:\n\n    python verify_pack.py export-<run>.zip --studio <studio-url> "
+               "[--token <bearer-token>]\n")
 
 DOCX_CONTENT_TYPES = ("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
                       "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
@@ -47,8 +51,17 @@ DOCX_RELS = ("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
              "officeDocument\" Target=\"word/document.xml\"/></Relationships>")
 
 
+NOT_XML_1_0 = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
+def _clean(value: Any) -> Any:
+    """Strings without the characters XML 1.0 forbids (Excel raises on them outright); other values pass through."""
+    return NOT_XML_1_0.sub("", value) if isinstance(value, str) else value
+
+
 def _esc(text: Any) -> str:
-    return xml.escape(str(text))
+    # a control character is invisible on screen but makes Word refuse to open the document
+    return xml.escape(NOT_XML_1_0.sub("", str(text)))
 
 
 def _run(text: str, *, bold: bool = False, italic: bool = False, size: int | None = None) -> str:
@@ -111,9 +124,11 @@ def report_docx(*, title: str, meta: list[tuple[str, str]], output: dict[str, An
         if isinstance(items, list) and items:
             body.append(_para(label, bold=True, size=28, before=360))
             body += [_para(f"• {item}") for item in items]
-    if "summary" not in output and "findings" not in output:
+    rest = {k: v for k, v in output.items()
+            if k not in ("summary", "findings", "tests_performed", "open_questions") and v not in (None, "", [], {})}
+    if rest:
         body.append(_para("Result", bold=True, size=28, before=360))
-        body += [_para(line) for line in json.dumps(output, indent=2, default=str, ensure_ascii=False).splitlines()]
+        body += [_para(line) for line in json.dumps(rest, indent=2, default=str, ensure_ascii=False).splitlines()]
     body.append(_para("Verifying this bundle", bold=True, size=28, before=360))
     body += [_para(line) for line in note.splitlines()]
     document = ("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
@@ -140,9 +155,9 @@ def findings_xlsx(found: list[dict[str, Any]], lines: list[dict[str, Any]]) -> b
     for cell in ws[1]:
         cell.font = openpyxl.styles.Font(bold=True)
     for f, line in zip(found, lines):
-        row = [", ".join(str(v) for v in f.get(name) or []) if isinstance(f.get(name), list) else f.get(name)
+        row = [_clean(", ".join(str(v) for v in f.get(name) or []) if isinstance(f.get(name), list) else f.get(name))
                for name, _ in columns]
-        row[len(columns) - 3:] = [line.get("decision"), line.get("by"), line.get("reason")]
+        row[len(columns) - 3:] = [_clean(line.get("decision")), _clean(line.get("by")), _clean(line.get("reason"))]
         ws.append(row)
     buf = io.BytesIO()
     wb.save(buf)

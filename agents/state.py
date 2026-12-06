@@ -578,12 +578,31 @@ class Store:
         with self._begin() as c:
             c.execute(DECISIONS.insert().values(job_id=job_id, run_id=run_id, key=key, version=version, decision=decision,
                                                 reason=(reason or "").strip() or None, decided_by=by, created_at=_now()))
+            previous = self._chain_lock(c)
+            record = ChainRecord(seq=0, previous=previous,
+                                 payload={"kind": "decision", "run": run_id, "job": job_id, "key": key, "version": version,
+                                          "decision": decision, "reason": (reason or "").strip() or None, "by": by})
+            c.execute(EVIDENCE.insert().values(kind="decision", ref=run_id, previous=record.previous, payload=record.payload,
+                                               hash=record.hash, created_at=_now()))
+            c.execute(EVIDENCE_HEAD.update().where(EVIDENCE_HEAD.c.id == 1).values(hash=record.hash))
             self._touch(c, job_id)
 
     def decisions(self, job_id: str) -> list[dict[str, Any]]:
         """Every decision on the job's results, oldest first."""
         with self.engine.connect() as c:
             return [_row(r) for r in c.execute(select(DECISIONS).where(DECISIONS.c.job_id == job_id).order_by(DECISIONS.c.id))]
+
+    def export_of_manifest(self, manifest_sha256: str) -> dict[str, Any] | None:
+        """The export_run record made for a bundle with this manifest hash, latest first — how a
+        recipient confirms a bundle against the Studio that issued it (GET /api/exports/check)."""
+        with self.engine.connect() as c:
+            for r in [_row(a) for a in c.execute(select(ACTIONS).where(ACTIONS.c.action == "export_run")
+                                                .order_by(ACTIONS.c.id.desc()))]:
+                detail = r.get("detail") or {}
+                if isinstance(detail, dict) and detail.get("manifest_sha256") == manifest_sha256:
+                    at = r.get("created_at")
+                    return {**r, "created_at": at.isoformat() if hasattr(at, "isoformat") else at}
+        return None
 
     def add_token(self, name: str, role: str, hash_: str, by: str | None = None) -> str:
         token_id = f"t-{secrets.token_hex(4)}"
