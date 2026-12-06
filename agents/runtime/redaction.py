@@ -8,8 +8,15 @@ MASK = "<REDACTED>"
 
 
 def redact(text: str, secrets: Iterable[str]) -> str:
+    # A secret embedded in a JSON document (tool results, run output, traces) appears in its
+    # JSON-escaped form, which a plain replace of the raw secret never matches. Mask the
+    # escaped form first, then the raw form; for secrets without escapable characters the
+    # two forms are identical and the second pass is a no-op.
     for secret in secrets:
         if secret:
+            escaped = json.dumps(secret)[1:-1]
+            if escaped != secret:
+                text = text.replace(escaped, MASK)
             text = text.replace(secret, MASK)
     return text
 

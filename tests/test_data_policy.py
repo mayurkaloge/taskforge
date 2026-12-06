@@ -76,6 +76,41 @@ def test_a_tool_that_runs_an_assistant_carries_what_that_assistants_tools_bring(
     assert reachable_data(load_tools(), ["ssm_to_sql"], DEFAULT_FOLDER) == {"metadata"}
 
 
+NESTED = """
+name: inner
+model: local:m
+output: agents.outputs.answer:ANSWER
+tools: []
+skills: [row-sums]
+checks: []
+prompt: Answer the question.
+"""
+
+
+def test_a_nested_assistants_skill_scripts_data_counts_towards_the_callers_policy(tmp_path, monkeypatch):
+    import agents.runtime.skills as skills_module
+
+    skill = tmp_path / "skills" / "row-sums"
+    (skill / "scripts").mkdir(parents=True)
+    (skill / "SKILL.md").write_text(
+        "---\nname: row-sums\ndescription: Total rows when the answer needs one sum over a table.\n---\n"
+        "Run the script on the rows.\n", encoding="utf-8")
+    (skill / "scripts" / "sums.py").write_text(
+        '"""Total the rows given."""\n'
+        'INPUTS = {"rows": {"kind": "table", "about": "the rows to total"}}\n'
+        'DATA = ["rows"]\n'
+        '\n'
+        'def run(rows):\n'
+        '    return {"total": len(rows)}\n', encoding="utf-8")
+    monkeypatch.setattr(skills_module, "DEFAULT_SKILLS", tmp_path / "skills")
+
+    (tmp_path / "inner.yaml").write_text(NESTED.lstrip(), encoding="utf-8")
+    outer = write(tmp_path, "outer", "cloud:m", "[gen]")
+    assert reachable_data(REGISTRY, ["gen"], tmp_path) == {"rows"}
+    with pytest.raises(DefinitionError, match=r"model: cloud:m may not receive \['rows'\]"):
+        load_definition(outer, REGISTRY, policy=POLICY)
+
+
 def test_a_group_or_server_kind_applies_and_a_bad_policy_fails(tmp_path):
     from agents.runtime.data_policy import _load
     from agents.runtime.definition import _load_tools

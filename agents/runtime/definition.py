@@ -282,8 +282,9 @@ def _tool_data(where: str, name: str, entry: dict, group: dict, server: Any, pol
 
 def reachable_data(registry: ToolRegistry, tools: Iterable[str], folder: Path | None = None,
                    _seen: frozenset[str] = frozenset()) -> frozenset[str]:
-    """The kinds of data these tools can bring a model, including what the tools of the assistants they run bring
-    (that assistant's result goes back to the caller). Reads only the ``tools`` of those definitions, so no cycle."""
+    """The kinds of data these tools can bring a model, including what the tools and the skills' scripts of the
+    assistants they run bring (that assistant's result goes back to the caller). Reads only the ``tools`` and
+    ``skills`` of those definitions, so no cycle."""
     found: set[str] = set()
     for name in tools:
         tool = registry.tools.get(name)
@@ -293,10 +294,15 @@ def reachable_data(registry: ToolRegistry, tools: Iterable[str], folder: Path | 
         if tool.runs and tool.runs not in _seen:
             path = find_definition(tool.runs, folder) or find_definition(tool.runs) or Path(folder or DEFAULT_FOLDER) / f"{tool.runs}.yaml"
             try:
-                inner = (safe_load(path.read_text(encoding="utf-8")) or {}).get("tools") or []
+                raw = safe_load(path.read_text(encoding="utf-8")) or {}
             except (OSError, yaml.YAMLError, AttributeError) as e:
                 raise DefinitionError(f"tools: {name} runs {tool.runs!r}, which can't be read from {path.name} ({e})") from e
-            found |= reachable_data(registry, inner, folder, _seen | {tool.runs})
+            try:
+                found |= {d for s in resolve_skills([str(r) for r in raw.get("skills") or []], pack_of(path))
+                          for sc in s.scripts for d in sc.data}
+            except SkillError as e:
+                raise DefinitionError(f"tools: {name} runs {tool.runs!r}: {e}") from e
+            found |= reachable_data(registry, raw.get("tools") or [], folder, _seen | {tool.runs})
     return frozenset(found)
 
 
