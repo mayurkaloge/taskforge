@@ -1,5 +1,15 @@
 # Changes
 
+- Revised after review: a case that errors before producing a run (a refusal to start - spending limit, model not
+  allowed - as well as a case problem) now leaves the report incomplete again (`complete` keeps its original
+  `not any(r.error and not r.folder for r in results)` clause), so such a report never becomes the newest matching
+  one and cannot demote an earlier certification. The eval loop still runs every case and records each outcome with
+  its reason. New tests: `test_a_start_refusal_is_recorded_but_does_not_demote_a_certified_assistant` (certified,
+  then every start refused: the report lists the refusals, stays incomplete, and the assistant stays certified -
+  failed before the clause was restored) and the raising-case test re-pinned to the restored semantics. Python
+  3.11.18: both tests failed before the clause restore, 626 passed after. Files: `agents/ui/server.py`,
+  `tests/test_trust.py`.
+
 - Verified tool-budget enforcement breadth (working brief 2b, H1): added tests/test_budget_enforcement.py, which drives the real registry factory (packs/data_engineering/tools/mapping.py:203-208) and asserts the per-run budget (calls_per_run x the assistant's cost cap, agents/runtime/local.py:37-42) is wired and enforced — the call past calls_per_run is refused. No product code changed: enforcement already holds on every route reachable (route map in the test module's docstring). A mutation check (severing the budget_usd wiring at mapping.py:208) makes both tests fail, so they are not vacuous. Reason: the brief asks for failing tests first, and report instead of changing code when enforcement holds.
 - `agents/runtime/definition.py`: `reachable_data()` now also collects the data kinds declared by the scripts of a nested assistant's skills (assistant-as-tool). It previously read only the nested definition's `tools`, so a composed assistant's model could receive a data kind its provider is not approved for (the nested assistant's own policy check covered its own model, not the caller's). `agents/runtime/definition.py:283-309`; test `tests/test_data_policy.py::test_a_nested_assistants_skill_scripts_data_counts_towards_the_callers_policy` (fails before, passes after).
 - Note, not a change: `tests/test_trust.py::test_each_status_follows_from_the_cases_and_the_last_report` is flaky at the baseline commit (timing-dependent; failed 3 of 5 solo runs with no local modifications). Left untouched.
@@ -11,3 +21,9 @@
 - `agents/state.py`: `Store.ready()` — a trivial database query, so a readiness probe can report a real dependency rather than a constant 200.
 - `agents/ui/server.py`: three new routes. `/healthz` (liveness, open — carries no data), `/readyz` (open — says only whether the database answers, never why), `/metrics` (behind sign-in like run history, bearer token for scrapers; labels carry platform enums only, no assistant, model, user or configuration names). No existing route changed.
 - `tests/test_health_metrics.py` (new): covers the endpoints' behaviour and security posture — open liveness, readiness with an unreachable database that leaks nothing (not even the address), metrics refused to an unsigned caller, metrics served to a session and to a bearer token, no user content or secrets in the exposition.
+- Fixed: the eval runner stopped at the first case that raised, so remaining cases never ran, the report was saved
+  incomplete, and `trust()` (which requires a complete report) could never match it — one misconfigured case silently
+  blocked certification visibility. A raising case now records its error and the loop carries on. Regression test:
+  `tests/test_trust.py::test_an_evaluation_records_a_raising_case_and_still_runs_the_rest` (fails before, passes
+  after). Files: `agents/ui/server.py` (`_evaluate`), `tests/test_trust.py`. Python 3.11.18: 606 passed before,
+  607 passed after.

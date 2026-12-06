@@ -842,8 +842,6 @@ class Studio:
                     result.cost = record.get("cost")
                 except Exception as e:
                     result.error = self.redact(f"{type(e).__name__}: {e}")[:800]
-                    results.append(result)
-                    break
                 results.append(result)
                 state["done_cases"] = len(results)
             report["served"] = served_in([(self.store.run(r.folder) or {}).get("served") for r in results if r.folder])
