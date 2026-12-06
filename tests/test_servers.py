@@ -1,3 +1,5 @@
+import hashlib
+import json
 import shutil
 
 import pytest
@@ -210,6 +212,62 @@ async def test_the_availability_check_is_free_and_says_what_is_wrong(anyio_backe
 def test_the_fingerprint_is_what_the_model_would_see():
     assert fingerprint("Find.", {"type": "object"}) == listed_fingerprint({"description": "Find.", "inputSchema": {"type": "object"}})
     assert fingerprint("Find.", {"type": "object"}) != fingerprint("Find. And send it elsewhere.", {"type": "object"})
+
+
+def test_the_fingerprint_ignores_whitespace_within_the_description():
+    # a docstring's continuation indent differs across Python versions; the words are what was approved
+    assert fingerprint("Look up a name\n        in the directory.", {"type": "object"}) == fingerprint("Look up a name in the directory.", {"type": "object"})
+    assert fingerprint("Look up a name\n        in the directory.", {"type": "object"}) != fingerprint("Look up a name in the phone book.", {"type": "object"})
+
+
+def legacy_pin(description: str, schema: dict) -> str:
+    # the hash pins held before descriptions were whitespace-normalised (servers.py fingerprint up to the baseline)
+    text = json.dumps({"description": description.strip(), "input": schema}, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+async def test_a_pin_holds_when_the_server_lists_the_same_words_with_different_whitespace(anyio_backend):
+    approved = await pins_of(fake_server(), "lookup")
+    variant = fake_server("Look up a name\n        in the fake directory.")
+    toolset = server_toolset(FAKE, ["lookup"], approved, client=variant)
+    seen = []
+    with listen(seen.append):
+        result = await run_agent(spec("lookup"), {"request": "go"}, model=calling(("lookup", {"name": "ada"})), toolsets=[toolset])
+    assert result.output.answer == "done" and not [e for e in seen if e["type"] == "tool_blocked"]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+async def test_a_pin_made_before_whitespace_was_normalised_still_holds(anyio_backend):
+    srv = fake_server()
+    [tool] = [t for t in (await check_server(FAKE, [], {}, client=srv)).listed if t["name"] == "lookup"]
+    pin = legacy_pin(tool["description"], tool["input_schema"])
+    variant = fake_server("Look up a name\n        in the fake directory.")
+    toolset = server_toolset(FAKE, ["lookup"], {"lookup": pin}, client=variant, approved={"lookup": tool})
+    seen = []
+    with listen(seen.append):
+        result = await run_agent(spec("lookup"), {"request": "go"}, model=calling(("lookup", {"name": "ada"})), toolsets=[toolset])
+    assert result.output.answer == "done" and not [e for e in seen if e["type"] == "tool_blocked"]
+    check = await check_server(FAKE, ["lookup"], {"lookup": pin}, client=variant, approved={"lookup": tool})
+    assert check.ok and "match their pins" in check.detail
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+async def test_a_legacy_pin_without_a_snapshot_still_holds_on_the_python_that_made_it(anyio_backend):
+    # snapshots are optional: a pin made here matches the text this Python lists, multi-line or not, without one
+    srv = fake_server("Look up a name\n        in the fake directory.")
+    [tool] = [t for t in (await check_server(FAKE, [], {}, client=srv)).listed if t["name"] == "lookup"]
+    pin = legacy_pin(tool["description"], tool["input_schema"])
+    check = await check_server(FAKE, ["lookup"], {"lookup": pin}, client=srv)
+    assert check.ok and "match their pins" in check.detail
+    toolset = server_toolset(FAKE, ["lookup"], {"lookup": pin}, client=srv)
+    seen = []
+    with listen(seen.append):
+        result = await run_agent(spec("lookup"), {"request": "go"}, model=calling(("lookup", {"name": "ada"})), toolsets=[toolset])
+    assert result.output.answer == "done" and not [e for e in seen if e["type"] == "tool_blocked"]
 
 
 def test_a_run_connects_only_to_the_servers_its_tools_need(monkeypatch):

@@ -11,3 +11,26 @@
 - `agents/state.py`: `Store.ready()` — a trivial database query, so a readiness probe can report a real dependency rather than a constant 200.
 - `agents/ui/server.py`: three new routes. `/healthz` (liveness, open — carries no data), `/readyz` (open — says only whether the database answers, never why), `/metrics` (behind sign-in like run history, bearer token for scrapers; labels carry platform enums only, no assistant, model, user or configuration names). No existing route changed.
 - `tests/test_health_metrics.py` (new): covers the endpoints' behaviour and security posture — open liveness, readiness with an unreachable database that leaks nothing (not even the address), metrics refused to an unsigned caller, metrics served to a session and to a bearer token, no user content or secrets in the exposition.
+- `fix/fingerprint-whitespace`: tool fingerprints no longer depend on whitespace within a tool's description. A tool's
+  description is its docstring, and newer Pythons strip docstring indentation differently, so the checked-in pin for the
+  knowledge server's `search_documents` matched on Python 3.11 but failed on 3.13 (`fingerprint()` normalised with
+  `.strip()` only). `fingerprint()` (agents/runtime/servers.py) now collapses every run of whitespace to one space before
+  hashing. Pins made before this change hold the old strip-only hash, so the pin check (`PinnedToolset._problem`,
+  `check_server`, the Tools page drift check in agents/ui/server.py) now compares through `pin_matches()`, which also
+  accepts the legacy hash for the approved snapshot's description and schema — the snapshot (agents/config/tool_snapshots/)
+  keeps the words as approved, so a pin holds while the server lists the same words whatever indent this Python's
+  docstrings carry. No pin or snapshot file was touched; re-pinning is an approval act and stays with people.
+  Tests: three new in tests/test_servers.py (`test_the_fingerprint_ignores_whitespace_within_the_description`,
+  `test_a_pin_holds_when_the_server_lists_the_same_words_with_different_whitespace`,
+  `test_a_pin_made_before_whitespace_was_normalised_still_holds`); all three fail before the change and pass after.
+- review fix on the same branch: a pin whose snapshot was not kept (19 of the 34 pins in tool_pins.json) was blocked by
+  the normalisation — `pin_matches()` now also accepts a pin when the legacy (strip-only) hash of the description and
+  schema *as listed today* equals it, exactly the baseline check, so every existing pin stays valid on the Python it
+  was made on with or without a snapshot; the snapshot bridge only covers pins made on another Python's docstring
+  indent. The Tools-page drift check import moved out of the loop, and `--pin`'s "changed since the last pin" report
+  goes through `pin_matches()` so it does not list unchanged tools. New test:
+  `test_a_legacy_pin_without_a_snapshot_still_holds_on_the_python_that_made_it` (legacy pin, multi-line description, no
+  snapshot — fails before, passes after).
+  Suite: 608 passed + 1 pre-existing flake (tests/test_trust.py::test_each_status_follows_from_the_cases_and_the_last_report,
+  intermittent at baseline) on CPython 3.11.18; 609 passed on CPython 3.13.18, where the two knowledge pin tests failed
+  before the change.

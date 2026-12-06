@@ -1933,8 +1933,8 @@ class Studio:
         taken = {n: t.server or "ours" for n, t in registry.tools.items() if t.server != name}
         agents = self.agents()
         for t in listed:
-            fp, info = listed_fingerprint(t), approved.get(t["name"])
-            changed = info is not None and t["name"] in pins and pins[t["name"]] != fp
+            info = approved.get(t["name"])
+            changed = info is not None and t["name"] in pins and not pin_matches(pins[t["name"]], t.get("description"), t.get("input_schema"), before.get(t["name"]))
             called = info.name if info else t["name"]
             out["tools"].append({**t, "approved": info is not None, "label": info.label if info else "", "group": info.group if info else "",
                                  "data": list(info.data) if info else [], "pinned": t["name"] in pins and not changed, "changed": changed,

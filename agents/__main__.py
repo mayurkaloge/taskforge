@@ -25,7 +25,8 @@ from agents.runtime import (
     AgentDefinition, AgentRequest, DefinitionError, OutputType, RunResult, check_server, definition_files, discover, install_redaction, listen, load_agent,
     load_data_policy, load_pins, load_servers, load_tools, redact, run_agent, server_toolset, total_cost,
 )
-from agents.runtime.servers import listed_fingerprint, save_pins
+from agents.runtime.servers import listed_fingerprint, pin_matches, save_pins
+from agents.runtime.registry_edit import snapshot
 from agents.models import build_model, check_model, correlation_headers, missing_env, model_folder, model_settings
 
 RUNS = ROOT / "runs"
@@ -250,7 +251,8 @@ def list_servers(check: bool, pin: str | None, source: str | None) -> int:
             print(f"{pin} does not list {missing}; nothing pinned")
             return 1
         new = {n: listed_fingerprint(by_name[n]) for n in approved[pin]}
-        changed = sorted(n for n in new if pins.get(pin, {}).get(n) not in (None, new[n]))
+        old = pins.get(pin, {})
+        changed = sorted(n for n in new if n in old and not pin_matches(old[n], by_name[n].get("description"), by_name[n].get("input_schema"), snapshot(pin).get(n)))
         pins[pin] = new
         save_pins(pins)
         print(f"Pinned {len(new)} tools of {pin}" + (f"; changed since the last pin: {changed}" if changed else ""))
